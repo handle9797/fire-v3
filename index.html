@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>하이브리드 FIRE V3 자동화 대시보드 (v2)</title>
+  <title>하이브리드 FIRE V3 자동화 대시보드</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='%23F59E0B'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' font-size='65'>🐷</text></svg>">
   <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='%23F59E0B'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' font-size='65'>🐷</text></svg>">
   <script src="https://cdn.tailwindcss.com"></script>
@@ -20,7 +20,7 @@
   <header class="bg-slate-900 text-white sticky top-0 z-30 shadow">
     <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
       <div>
-        <h1 class="text-base md:text-xl font-bold tracking-tight">하이브리드 FIRE V3 <span class="text-xs font-normal text-amber-300">v2 (원금 기준)</span></h1>
+        <h1 class="text-base md:text-xl font-bold tracking-tight">하이브리드 FIRE V3 <span class="text-xs font-normal text-amber-300">최종판 (인출 순서 반영)</span></h1>
         <p class="text-[11px] md:text-xs text-slate-300" id="syncStatusText">기본 데이터 표시 중 ([연동 설정]에서 보유현황·매매이력 CSV 2개를 연결하세요)</p>
       </div>
       <div class="flex items-center gap-2">
@@ -130,7 +130,7 @@
               <span id="chkPeak" class="font-bold text-slate-900">-</span>
             </div>
             <div class="flex justify-between p-2.5 bg-slate-50 rounded-lg">
-              <span class="text-slate-600">버퍼 자산 (ISA SOFR + CMA)</span>
+              <span class="text-slate-600">버퍼 자산 (① CMA + ② ISA SOFR)</span>
               <span id="chkBuffer" class="font-bold text-slate-900">-</span>
             </div>
             <div class="flex justify-between p-2.5 bg-slate-50 rounded-lg">
@@ -169,15 +169,15 @@
       </div>
 
       <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-3">
-        <h2 class="text-base font-bold text-slate-900">2. 확정된 최종 3줄 규칙</h2>
+        <h2 class="text-base font-bold text-slate-900">2. 확정된 최종 3줄 규칙 (인출 우선순위 포함)</h2>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
           <div class="p-3.5 rounded-lg border border-emerald-200 bg-emerald-50 space-y-1">
             <p class="font-bold text-emerald-800 text-sm">① 정규 인출 (원금 이상)</p>
-            <p class="text-emerald-900">현재 평가액 <strong>≥ 초기 원금</strong>이면 1월 초 <strong>1,800만 원</strong> 매도 (전고점 -10% 초과 시 참고 경고등 표시)</p>
+            <p class="text-emerald-900">현재 평가액 <strong>≥ 초기 원금</strong>이면 1월 초 <strong>1,800만 원</strong> 매도 — <strong>목표 비중 초과 종목 우선</strong> (전고점 -10% 초과 시 참고 경고등 표시)</p>
           </div>
           <div class="p-3.5 rounded-lg border border-rose-200 bg-rose-50 space-y-1">
             <p class="font-bold text-rose-800 text-sm">② 하락장 방어 (원금 미만)</p>
-            <p class="text-rose-900">현재 평가액 <strong>&lt; 초기 원금</strong>이면 <strong>매도 0주(차단)</strong>, ISA(SOFR)·CMA 버퍼 <strong>1,800만 원</strong> 인출</p>
+            <p class="text-rose-900">현재 평가액 <strong>&lt; 초기 원금</strong>이면 <strong>매도 0주(차단)</strong>, 버퍼 인출: <strong>① CMA 비상금 우선 → ② 소진 시 ISA(455030 SOFR)</strong>에서 총 <strong>1,800만 원</strong></p>
           </div>
           <div class="p-3.5 rounded-lg border border-amber-200 bg-amber-50 space-y-1">
             <p class="font-bold text-amber-800 text-sm">③ 선제 확보 (연중 1회)</p>
@@ -260,8 +260,8 @@
         <div class="p-3.5 bg-amber-50 rounded-xl border border-amber-200 text-xs text-amber-950 space-y-1">
           <p class="font-bold text-amber-900">■ 핵심 방어선: 건강보험료 0원 &amp; 최종 3줄 규칙</p>
           <p>• <strong>건보료 방어:</strong> 직투 배당(연 약 772~791만) + CMA 이자(연 약 50만) = 연 1,000만 원 이하로 통제하여 금융소득 지역 건보료 0원 유지</p>
-          <p>• <strong>① 정규 인출 (1월 초):</strong> 현재 평가액 ≥ 초기 원금 → 해외 직투 1,800만 원 매도 (전고점 -10% 초과 시 참고 경고등)</p>
-          <p>• <strong>② 하락장 방어 (1월 초):</strong> 현재 평가액 &lt; 초기 원금 → 직투 매도 0원(차단), ISA(SOFR)·CMA 버퍼 1,800만 원 인출</p>
+          <p>• <strong>① 정규 인출 (1월 초):</strong> 현재 평가액 ≥ 초기 원금 → 해외 직투 1,800만 원 매도 (<strong>목표 비중 초과 종목 우선</strong>, 전고점 -10% 초과 시 참고 경고등)</p>
+          <p>• <strong>② 하락장 방어 (1월 초):</strong> 현재 평가액 &lt; 초기 원금 → 직투 매도 0원(차단), <strong>① CMA 비상금(발행어음/RP) 우선 인출 → ② 잔액 부족 시 중개형 ISA(455030 미국달러 SOFR, 납입 원금 한도 내) 매도·인출</strong>로 총 1,800만 원 충당</p>
           <p>• <strong>③ 선제 확보 (연중 1회):</strong> 전년도 대비 +20% 돌파 + 원금 이상 + 버퍼 3,600만 미만 → 즉시 1,800만 원 추가 현금화 (<code>매매이력</code>에 선제매도 기록)</p>
         </div>
       </div>
@@ -284,13 +284,13 @@
                 <td class="p-2.5 border border-slate-200 font-semibold">해외 직투 계좌</td>
                 <td class="p-2.5 border border-slate-200 font-bold">8억~8억 5,100만 원</td>
                 <td class="p-2.5 border border-slate-200">SPYM(50%) · QQQM(35%) · VFLO(15%)</td>
-                <td class="p-2.5 border border-slate-200">연 배당 약 772~791만 원 (CMA 합산 822~841만 → 건보료 0원). 생활비 자가배당 및 연금 이전 원천</td>
+                <td class="p-2.5 border border-slate-200">연 배당 약 772~791만 원 (CMA 합산 822~841만 → 건보료 0원). 상승장 시 목표 비중 초과 종목부터 매도</td>
               </tr>
               <tr>
                 <td class="p-2.5 border border-slate-200 font-semibold">중개형 ISA (고정)</td>
                 <td class="p-2.5 border border-slate-200 font-bold">1억 원</td>
                 <td class="p-2.5 border border-slate-200">455030 미국달러 SOFR(7,000만, 70%) · 441640 배당커버드콜(3,000만, 30%)</td>
-                <td class="p-2.5 border border-slate-200">하락장 방패(SOFR 약 3.9년 치 버퍼) + 건보료 0원 월배당(약 21만 원)</td>
+                <td class="p-2.5 border border-slate-200">하락장 버퍼 <strong>2순위</strong>(SOFR 약 3.9년 치, CMA 소진 시 납입 원금 한도 내 인출) + 건보료 0원 월배당</td>
               </tr>
               <tr>
                 <td class="p-2.5 border border-slate-200 font-semibold">연금저축 + IRP<br><span class="font-normal text-slate-500">(2026 실매수 완료)</span></td>
@@ -305,7 +305,7 @@
                 <td class="p-2.5 border border-slate-200 font-semibold">CMA 비상금</td>
                 <td class="p-2.5 border border-slate-200 font-bold">2,000만 원<br><span class="font-normal text-slate-500">(여유금 합산 시 3,517만)</span></td>
                 <td class="p-2.5 border border-slate-200">발행어음 / RP (수시입출금)</td>
-                <td class="p-2.5 border border-slate-200">연이자 약 50만 원. 순수 버퍼(ISA SOFR+CMA) 총 9,000만~1억 517만 원(5~5.8년 치)</td>
+                <td class="p-2.5 border border-slate-200">하락장 버퍼 <strong>1순위</strong>(즉시 인출 가능). 연이자 약 50만 원. 순수 버퍼 총 9,000만~1억 517만 원(5~5.8년 치)</td>
               </tr>
             </tbody>
           </table>
@@ -356,7 +356,7 @@
               <tr>
                 <td class="p-2.5 border border-slate-200 font-semibold">2028~2033년 매년</td>
                 <td class="p-2.5 border border-slate-200">연례 신호등 루틴 실행</td>
-                <td class="p-2.5 border border-slate-200">• <strong>12월 첫째 주:</strong> 초록불 시 직투→연금저축 최대 1,800만 이전·재매수 (빨간불 시 보류)<br>• <strong>1월 초(6~8일):</strong> 원금 이상이면 직투 1,800만 매도 / 미만이면 버퍼 1,800만 인출<br>• <strong>연중 수시(1회):</strong> 전년도 대비 +20% · 원금 이상 · 버퍼 &lt; 3,600만 시 1,800만 선제매도</td>
+                <td class="p-2.5 border border-slate-200">• <strong>12월 첫째 주:</strong> 초록불 시 직투→연금저축 최대 1,800만 이전·재매수 (빨간불 시 보류)<br>• <strong>1월 초(6~8일):</strong> 원금 이상이면 직투 1,800만 매도(목표 비중 초과 종목 우선) / 미만이면 <strong>① CMA 우선 → ② ISA(SOFR)</strong> 순으로 총 1,800만 인출<br>• <strong>연중 수시(1회):</strong> 전년도 대비 +20% · 원금 이상 · 버퍼 &lt; 3,600만 시 1,800만 선제매도</td>
               </tr>
               <tr>
                 <td class="p-2.5 border border-slate-200 font-semibold">2031년 (만 53세)</td>
@@ -655,7 +655,7 @@
             title: `${y}년 1월 초 생활비 자가배당 실행`,
             steps: [
               "① [신호등 & 자동주문] 탭에서 자동 계산된 주수 확인",
-              "② 증권사 앱에서 매도(원금 미만은 버퍼 인출)",
+              "② 원금 이상: 초과 비중 직투 매도 / 미만: ① CMA→② ISA 인출",
               "③ 매매이력 탭에 '생활비매도' 1줄 기록 → 자동 완료!"
             ]
           });
@@ -735,7 +735,10 @@
         return;
       }
       if (currentSignal === "빨간불" || targetKrw <= 0) {
-        box.innerHTML = `<div class="p-3.5 bg-rose-50 rounded-lg border border-rose-200 text-xs text-rose-800 font-bold">현재 [빨간불 · 원금 미만] 상태입니다. 해외 직투 매도 0주(강제 차단)! ISA(SOFR)·CMA 버퍼에서 1,800만 원 인출하세요.</div>`;
+        box.innerHTML = `<div class="p-3.5 bg-rose-50 rounded-lg border border-rose-200 text-xs text-rose-800 space-y-1">
+          <p class="font-bold">현재 [빨간불 · 원금 미만] 상태입니다. 해외 직투 매도 0주(강제 차단)!</p>
+          <p><strong>버퍼 인출 우선순위 (총 1,800만 원):</strong> ① <strong>CMA 비상금(발행어음/RP)</strong> 전액 우선 인출 → ② 부족분만 <strong>중개형 ISA(455030 미국달러 SOFR)</strong> 매도 후 납입 원금 한도 내 인출</p>
+        </div>`;
         return;
       }
 
@@ -827,13 +830,13 @@
       } else if (!isAbovePrincipal) {
         sig = "빨간불"; color = "text-rose-700"; briefColor = "text-rose-600"; badgeCls = "bg-rose-100 text-rose-800";
         brief = `초기 원금 대비 ${principalPct.toFixed(1)}% (원금 미만)`;
-        actionNow = doneThisYear ? "올해 버퍼 인출 완료 (관망)" : "직투 매도 차단! ISA(SOFR)·CMA 버퍼 1,800만 원 인출";
+        actionNow = doneThisYear ? "올해 버퍼 인출 완료 (관망)" : "직투 매도 차단! ① CMA 우선 → ② ISA(SOFR) 순 1,800만 원 인출";
         autoTargetKrw = 0;
         reasonText = "현재 평가액이 초기 원금 미만이어서 직투 매도가 자동 차단되었습니다.";
       } else {
         brief = `초기 원금 대비 +${principalPct.toFixed(1)}% (원금 이상)`;
         autoTargetKrw = 1800;
-        reasonText = "원금 이상 구간 → 1월 초 정규 생활비 1,800만 원 매도 (비중 초과 종목 우선)";
+        reasonText = "원금 이상 구간 → 1월 초 정규 생활비 1,800만 원 매도 (목표 비중 초과 종목 우선)";
         if (mdd <= -10) {
           brief += ` · ⚠️ 고점 ${mdd.toFixed(1)}%`;
           reasonText += ` / 단, 참고 전고점 대비 ${mdd.toFixed(1)}% 조정 중이므로 버퍼 사용도 검토하세요.`;
@@ -921,9 +924,9 @@
     function simulatePrincipal(pct) {
       document.getElementById("simSliderVal").innerText = (pct > 0 ? "+" : "") + pct + "%";
       let msg = "";
-      if (pct < 0) msg = `[빨간불] 원금 대비 ${pct}% → 자동 매도 차단(0주)! ISA(SOFR)·CMA 버퍼 1,800만 원 인출`;
+      if (pct < 0) msg = `[빨간불] 원금 대비 ${pct}% → 자동 매도 차단(0주)! ① CMA 비상금 우선 → ② 소진 시 ISA(455030 SOFR) 순으로 1,800만 원 인출`;
       else if (pct >= 20) msg = `[초록불 · 🔥+20% 돌파] 원금 대비 +${pct}% → 정규 1,800만 원 매도 (버퍼 3,600만 미만 & 연 1회 미실행 시 +1,800만 원 선제 확보!)`;
-      else msg = `[초록불] 원금 대비 +${pct}% → 1월 초 정규 생활비 1,800만 원 매도 (비중 초과 종목 우선)`;
+      else msg = `[초록불] 원금 대비 +${pct}% → 1월 초 정규 생활비 1,800만 원 매도 (목표 비중 초과 종목 우선)`;
       document.getElementById("simResultText").innerText = msg;
     }
 
