@@ -160,9 +160,9 @@
           <div>
             <p id="kpiIncomeKrw" class="text-xl md:text-2xl font-bold text-slate-900 tabular-nums">-</p>
             <div class="w-full bg-slate-100 rounded-full h-1.5 mt-2 overflow-hidden">
-              <div id="kpiIncomeBar" class="bg-emerald-500 h-1.5 rounded-full transition-all" style="width: 82%"></div>
+              <div id="kpiIncomeBar" class="bg-emerald-500 h-1.5 rounded-full transition-all" style="width: 0%"></div>
             </div>
-            <p class="text-[10px] text-slate-400 mt-1">건보료 방어선 1,000만 원 기준</p>
+            <p class="text-[10px] text-slate-400 mt-1">건보료 방어선 10,000,000원 기준</p>
           </div>
         </div>
 
@@ -177,7 +177,7 @@
             <div class="w-full bg-slate-100 rounded-full h-1.5 mt-2 overflow-hidden">
               <div id="triggerBar" class="bg-blue-500 h-1.5 rounded-full transition-all" style="width: 0%"></div>
             </div>
-            <p class="text-[10px] text-slate-400 mt-1">버퍼 &lt; 3,600만 시 1,800만 확보</p>
+            <p class="text-[10px] text-slate-400 mt-1">버퍼 &lt; 36,000,000원 시 18,000,000원 확보</p>
           </div>
         </div>
       </div>
@@ -567,7 +567,6 @@
     const HOLDINGS_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTSG5h0LakWNxsOs6FGRwYjgJ53PExo_2XJ-Pb_KAkIoOoeLT0PbS7i3Rmtx1415MerpxNKZNZP0C3-/pub?gid=499151247&single=true&output=csv";
     const HISTORY_URL  = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTSG5h0LakWNxsOs6FGRwYjgJ53PExo_2XJ-Pb_KAkIoOoeLT0PbS7i3Rmtx1415MerpxNKZNZP0C3-/pub?gid=336117255&single=true&output=csv";
 
-    const DEFAULT_COST_USD = 571428; // 약 8억 원 ($1 = 1,400원 기준)
 
     // 자산별 성격 순서 (유동성·방어 -> 핵심 성장 -> 노후 연금)
     const ACCT_ORDER = ["CMA 비상금", "중개형 ISA", "해외 직투", "연금저축(세액)", "IRP"];
@@ -589,21 +588,10 @@
     }
 
     const DEFAULT_DATA = {
-      fx: 1400,
-      peakUsd: 607857,
-      annualIncome: 822,
-      holdings: [
-        { acct: "CMA 비상금", name: "발행어음 / RP", ticker: "CMA", curr: "KRW", qty: 1, price: 2000, krw: 2000, tgt: 100 },
-        { acct: "중개형 ISA", name: "KODEX 미국달러SOFR금리액티브", ticker: "455030", curr: "KRW", qty: 1, price: 7000, krw: 7000, tgt: 70 },
-        { acct: "중개형 ISA", name: "KODEX 미국배당커버드콜액티브", ticker: "441640", curr: "KRW", qty: 1, price: 3000, krw: 3000, tgt: 30 },
-        { acct: "해외 직투", name: "SPDR Portfolio S&P 500 ETF", ticker: "SPYM", curr: "USD", qty: 0, price: 0, krw: 0, tgt: 50 },
-        { acct: "해외 직투", name: "Invesco NASDAQ 100 ETF", ticker: "QQQM", curr: "USD", qty: 0, price: 0, krw: 0, tgt: 35 },
-        { acct: "해외 직투", name: "VictoryShares Free Cash Flow ETF", ticker: "VFLO", curr: "USD", qty: 0, price: 0, krw: 0, tgt: 15 },
-        { acct: "연금저축(세액)", name: "TIGER 미국S&P500", ticker: "360750", curr: "KRW", qty: 1, price: 416.50, krw: 416.50, tgt: 70 },
-        { acct: "연금저축(세액)", name: "TIGER 미국나스닥100", ticker: "133690", curr: "KRW", qty: 1, price: 164.77, krw: 164.77, tgt: 30 },
-        { acct: "IRP", name: "TIGER 머니마켓액티브 (안전자산)", ticker: "0043B0", curr: "KRW", qty: 1, price: 92.11, krw: 92.11, tgt: 30 },
-        { acct: "IRP", name: "TIGER 미국S&P500 (위험자산)", ticker: "360750", curr: "KRW", qty: 1, price: 208.25, krw: 208.25, tgt: 70 }
-      ]
+      fx: 0,
+      peakUsd: 0,
+      annualIncome: 0,
+      holdings: []
     };
 
     let appData = DEFAULT_DATA;
@@ -612,13 +600,8 @@
     let currentSignal = "초록불";
 
     function fmtNum(n) { return Math.round(n || 0).toLocaleString("ko-KR"); }
-    function fmtKrwMan(man) {
-      if (man >= 10000) {
-        const uk = Math.floor(man / 10000);
-        const rem = Math.round(man % 10000);
-        return rem > 0 ? `${uk}억 ${rem.toLocaleString("ko-KR")}만 원` : `${uk}억 원`;
-      }
-      return `${fmtNum(man)}만 원`;
+    function fmtKrw(won) {
+      return `${fmtNum(won)}원`;
     }
     function parseCleanNum(s) { return parseFloat(String(s || "0").replace(/[^0-9.-]/g, "")) || 0; }
 
@@ -640,12 +623,12 @@
         if (!hRes.ok) throw new Error("보유현황 CSV 로드 실패");
         const hRows = parseCSV(await hRes.text());
 
-        let fx = 1400, peakUsd = 607857, annualIncome = 822;
+        let fx = 0, peakUsd = 0, annualIncome = 0;
         const holdings = [];
         hRows.forEach(r => {
           const [acct, name, ticker, curr, qty, price, krw, tgt] = r;
           if (acct === "META") {
-            if (ticker === "USDKRW") fx = parseCleanNum(price) || 1400;
+            if (ticker === "USDKRW") fx = parseCleanNum(price) || 0;
             else if (ticker === "PEAK_USD") peakUsd = parseCleanNum(price) || 0;
             else if (ticker === "FIN_INC") annualIncome = parseCleanNum(price) || 0;
           } else if (acct && name) {
@@ -778,7 +761,7 @@
     function renderAutoOrder(targetKrw, reasonText, doneThisYear) {
       const box = document.getElementById("orderTableBox");
       document.getElementById("autoOrderReason").innerText = reasonText;
-      document.getElementById("autoTargetBadge").innerText = doneThisYear ? "올해 인출 완료" : (targetKrw > 0 ? `자동 목표: ${fmtNum(targetKrw)}만 원` : "자동 매도: 0원 (중단)");
+      document.getElementById("autoTargetBadge").innerText = doneThisYear ? "올해 인출 완료" : (targetKrw > 0 ? `자동 목표: ${fmtKrw(targetKrw)}` : "자동 매도: 0원 (중단)");
 
       const directs = appData.holdings.filter(h => h.curr === "USD");
       const totalUsd = directs.reduce((s, h) => s + (h.qty * h.price), 0);
@@ -799,7 +782,7 @@
         return;
       }
 
-      const targetUsd = (targetKrw * 10000) / (appData.fx || 1400);
+      const targetUsd = appData.fx > 0 ? (targetKrw / appData.fx) : 0;
       const rows = directs.map(h => {
         const valUsd = h.qty * h.price;
         const currPct = totalUsd > 0 ? (valUsd / totalUsd * 100) : 0;
@@ -836,12 +819,12 @@
           <tbody>
             ${sorted.map(r => {
               const shares = r.price > 0 ? Math.ceil(r.sellUsd / r.price) : 0;
-              const krwApprox = Math.round((r.sellUsd * appData.fx) / 10000);
+              const krwApprox = Math.round(r.sellUsd * appData.fx);
               return `
                 <tr>
                   <td class="p-2 border border-slate-200 font-bold">${r.ticker}</td>
                   <td class="p-2 border border-slate-200 text-right">${r.currPct.toFixed(1)}% / ${r.tgt}%</td>
-                  <td class="p-2 border border-slate-200 text-right">$${fmtNum(r.sellUsd)} <span class="text-slate-400">(약 ${fmtNum(krwApprox)}만)</span></td>
+                  <td class="p-2 border border-slate-200 text-right">$${fmtNum(r.sellUsd)} <span class="text-slate-400">(약 ${fmtKrw(krwApprox)})</span></td>
                   <td class="p-2 border border-slate-200 text-right font-bold text-blue-600">${shares > 0 ? shares + " 주 매도" : "0 주 (유지)"}</td>
                 </tr>`;
             }).join("")}
@@ -853,28 +836,34 @@
       let totalKrw = 0, directUsd = 0, bufferKrw = 0;
       const acctMap = {};
       appData.holdings.forEach(h => {
-        const valKrw = h.krw > 0 ? h.krw : (h.curr === "USD" ? (h.qty * h.price * appData.fx / 10000) : (h.qty * h.price));
+        const valKrw = h.krw > 0 ? h.krw : (h.curr === "USD" ? (h.qty * h.price * appData.fx) : (h.qty * h.price));
         if (h.curr === "USD") directUsd += (h.qty * h.price);
         totalKrw += valKrw;
         acctMap[h.acct] = (acctMap[h.acct] || 0) + valKrw;
         if (h.ticker === "455030" || h.acct.includes("CMA")) bufferKrw += valKrw;
       });
 
-      const bufferYears = bufferKrw / 1800;
-      const isBufferLow = bufferKrw < 3600;
+      const bufferYears = bufferKrw / 18000000;
+      const isBufferLow = bufferKrw < 36000000;
       const curYear = String(new Date().getFullYear());
       const doneThisYear = txHistory.some(t => t.date.startsWith(curYear) && (t.type === "생활비매도" || t.type === "버퍼인출"));
       const preSoldThisYear = txHistory.some(t => t.date.startsWith(curYear) && t.type === "선제매도");
 
       const lastResetTx = txHistory.find(t => t.type === "생활비매도" || t.type === "선제매도" || t.type === "초기매수");
-      const baseUsd = DEFAULT_COST_USD;
+      // 해외 직투(USD) 종목 티커 목록 추출
+      const directTickers = new Set(appData.holdings.filter(h => h.curr === "USD").map(h => h.ticker));
+      // 매매이력에서 '초기매수'인 해외 직투(USD) 금액 합계 자동 산출
+      const initBuyUsd = txHistory
+        .filter(t => t.type === "초기매수" && directTickers.has(t.ticker))
+        .reduce((s, t) => s + (t.qty * t.price), 0);
+      const baseUsd = initBuyUsd;
       const mdd = (appData.peakUsd > 0 && directUsd > 0) ? (directUsd - appData.peakUsd) / appData.peakUsd * 100 : null;
       const principalPct = (directUsd > 0 && baseUsd > 0) ? ((directUsd - baseUsd) / baseUsd * 100) : null;
-      const isAbovePrincipal = directUsd >= baseUsd;
+      const isAbovePrincipal = baseUsd > 0 && directUsd >= baseUsd;
 
       let sig = "초록불", badgeCls = "bg-emerald-50 text-emerald-700 border border-emerald-200";
       let pillCls = "bg-emerald-100 text-emerald-700";
-      let actionNow = "", autoTargetKrw = 1800, reasonText = "";
+      let actionNow = "", autoTargetKrw = 18000000, reasonText = "";
 
       if (directUsd === 0) {
         actionNow = "관망 (2028년 3월 초기 매수 대기 중)";
@@ -886,16 +875,16 @@
         autoTargetKrw = 0;
         reasonText = "현재 평가액이 초기 원금 미만이어서 직투 매도가 차단되었습니다.";
       } else {
-        autoTargetKrw = 1800;
-        reasonText = "원금 이상 구간 → 1월 초 정규 생활비 1,800만 원 매도";
-        actionNow = doneThisYear ? "올해 정규 인출 완료 (내년까지 관망)" : "정규 생활비 1,800만 원 자동 매도 대상";
+        autoTargetKrw = 18000000;
+        reasonText = "원금 이상 구간 → 1월 초 정규 생활비 18,000,000원 매도";
+        actionNow = doneThisYear ? "올해 정규 인출 완료 (내년까지 관망)" : "정규 생활비 18,000,000원 자동 매도 대상";
       }
 
       const fomoBanner = document.getElementById("fomoBanner");
       if (directUsd > 0 && isAbovePrincipal && principalPct >= 20 && isBufferLow && !preSoldThisYear) {
         fomoBanner.classList.remove("hidden");
         document.getElementById("fomoBannerText").innerText =
-          `원금 이상 · 수익률 +${principalPct.toFixed(1)}% · 버퍼 ${fmtNum(bufferKrw)}만 원(3,600만 미만) 조건 충족!`;
+          `원금 이상 · 수익률 +${principalPct.toFixed(1)}% · 버퍼 ${fmtKrw(bufferKrw)}(36,000,000원 미만) 조건 충족!`;
       } else {
         fomoBanner.classList.add("hidden");
       }
@@ -907,9 +896,9 @@
       document.getElementById("heroSignalPill").className = "text-[11px] font-bold px-2 py-0.5 rounded-full " + pillCls;
 
       // 1. Hero Total Asset
-      document.getElementById("heroTotalKrw").innerText = fmtKrwMan(totalKrw);
+      document.getElementById("heroTotalKrw").innerText = fmtKrw(totalKrw);
       document.getElementById("heroDirectUsd").innerText = `해외 직투 $${fmtNum(directUsd)}`;
-      document.getElementById("heroFxText").innerText = `환율 ${fmtNum(appData.fx)}원`;
+      document.getElementById("heroFxText").innerText = appData.fx > 0 ? `환율 ${fmtNum(appData.fx)}원` : "환율 미입력";
       const retBadge = document.getElementById("heroReturnBadge");
       if (principalPct === null) {
         retBadge.innerText = "원금 대비 0.0% (매수 대기)";
@@ -925,11 +914,11 @@
       document.getElementById("briefReturnLine").innerText = lastResetTx ? `최근 기준: ${lastResetTx.date} (${lastResetTx.type})` : "최근 기준: 매수 후 자동 추적";
 
       // 2. Key Metrics Cards
-      document.getElementById("kpiBufferKrw").innerText = fmtKrwMan(bufferKrw);
+      document.getElementById("kpiBufferKrw").innerText = fmtKrw(bufferKrw);
       document.getElementById("kpiBufferYearsBadge").innerText = `${bufferYears.toFixed(1)}년 치`;
 
       document.getElementById("kpiMddPct").innerText = mdd !== null ? `${mdd.toFixed(1)}%` : "0.0%";
-      document.getElementById("kpiPeakSub").innerText = `전고점: $${fmtNum(appData.peakUsd)}`;
+      document.getElementById("kpiPeakSub").innerText = appData.peakUsd > 0 ? `전고점: $${fmtNum(appData.peakUsd)}` : "전고점: 미입력";
       const mddBadge = document.getElementById("kpiMddBadge");
       if (mdd !== null && mdd <= -10) {
         mddBadge.innerText = "조정 주의";
@@ -939,11 +928,19 @@
         mddBadge.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600";
       }
 
-      document.getElementById("kpiIncomeKrw").innerText = `${fmtNum(appData.annualIncome)}만 원`;
-      const incPct = Math.min(100, Math.max(0, (appData.annualIncome / 1000) * 100));
+      // 매매이력에 올해 '배당' 또는 '이자' 기록이 있으면 자동 합산(해외 직투 티커는 USD->원 환산, 그 외 원 단위), 없으면 META FIN_INC 값(원 단위) 사용
+      const histIncome = txHistory
+        .filter(t => t.date.startsWith(curYear) && (t.type.includes("배당") || t.type.includes("이자")))
+        .reduce((s, t) => {
+          const amt = t.qty * t.price;
+          return s + (directTickers.has(t.ticker) ? amt * appData.fx : amt);
+        }, 0);
+      const displayIncome = histIncome > 0 ? histIncome : appData.annualIncome;
+      document.getElementById("kpiIncomeKrw").innerText = fmtKrw(displayIncome);
+      const incPct = Math.min(100, Math.max(0, (displayIncome / 10000000) * 100));
       document.getElementById("kpiIncomeBar").style.width = `${incPct}%`;
       const incBadge = document.getElementById("kpiIncomeSafeBadge");
-      if (appData.annualIncome <= 1000) {
+      if (displayIncome <= 10000000) {
         incBadge.innerText = "건보료 0원 안전";
         incBadge.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700";
         document.getElementById("kpiIncomeBar").className = "bg-emerald-500 h-1.5 rounded-full transition-all";
@@ -1027,7 +1024,7 @@
               </div>
             </div>
             <div class="text-right tabular-nums">
-              <p class="text-sm font-bold text-slate-900">${fmtKrwMan(val)}</p>
+              <p class="text-sm font-bold text-slate-900">${fmtKrw(val)}</p>
               <p>${retHtml}</p>
             </div>
           </div>`;
@@ -1045,7 +1042,7 @@
           <div class="flex items-center gap-4 text-right text-sm tabular-nums">
             <div><p class="text-[11px] text-slate-400">수량</p><p class="font-semibold text-slate-800">${h.qty}</p></div>
             <div><p class="text-[11px] text-slate-400">현재가</p><p class="font-semibold text-slate-800">${h.curr === "USD" ? "$" : ""}${h.price.toLocaleString()}</p></div>
-            <div class="w-24"><p class="text-[11px] text-slate-400">평가액</p><p class="font-bold text-slate-900">${fmtNum(h.krw)}만 원</p></div>
+            <div class="w-32"><p class="text-[11px] text-slate-400">평가액</p><p class="font-bold text-slate-900">${h.curr === "USD" ? "$" + fmtNum(h.qty * h.price) : fmtKrw(h.krw > 0 ? h.krw : h.qty * h.price)}</p></div>
           </div>
         </div>
       `).join("");
