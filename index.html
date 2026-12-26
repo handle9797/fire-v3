@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>하이브리드 FIRE V3 대시보드 (V9 - 기준점 이동형 종합 상황판)</title>
+  <title>하이브리드 FIRE V3 자동화 대시보드 (v1)</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='%23F59E0B'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' font-size='65'>🐷</text></svg>">
   <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='%23F59E0B'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' font-size='65'>🐷</text></svg>">
   <script src="https://cdn.tailwindcss.com"></script>
@@ -20,21 +20,22 @@
   <header class="bg-slate-900 text-white sticky top-0 z-30 shadow">
     <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
       <div>
-        <h1 class="text-base md:text-xl font-bold tracking-tight">하이브리드 FIRE V3 대시보드 <span class="text-xs font-normal text-amber-300">V9 (기준점 이동형 종합 상황판)</span></h1>
-        <p class="text-[11px] md:text-xs text-slate-300" id="syncStatusText">기본 데이터 표시 중 (구글 시트 CSV URL을 연결하세요)</p>
+        <h1 class="text-base md:text-xl font-bold tracking-tight">하이브리드 FIRE V3 <span class="text-xs font-normal text-amber-300">Auto v1 (이력 기반 완전 자동화)</span></h1>
+        <p class="text-[11px] md:text-xs text-slate-300" id="syncStatusText">기본 데이터 표시 중 ([연동 설정]에서 보유현황·매매이력 CSV 2개를 연결하세요)</p>
       </div>
       <div class="flex items-center gap-2">
         <span id="headerSignalBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">초록불</span>
-        <button onclick="syncFromGoogleSheet()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-3 py-1.5 rounded-lg font-bold">시트 동기화</button>
+        <button onclick="syncAll()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-3 py-1.5 rounded-lg font-bold">시트 동기화</button>
       </div>
     </div>
     <!-- Desktop Nav -->
     <nav class="hidden md:flex max-w-7xl mx-auto px-4 gap-2 pb-2">
       <button onclick="switchTab('dash')" id="dtab-dash" class="tab-active px-4 py-1.5 rounded-lg text-sm font-medium transition">종합 상황판</button>
-      <button onclick="switchTab('holdings')" id="dtab-holdings" class="text-slate-300 hover:bg-slate-800 px-4 py-1.5 rounded-lg text-sm font-medium transition">보유 종목·수량</button>
-      <button onclick="switchTab('signal')" id="dtab-signal" class="text-slate-300 hover:bg-slate-800 px-4 py-1.5 rounded-lg text-sm font-medium transition">신호등 & 주문계산</button>
-      <button onclick="switchTab('strategy')" id="dtab-strategy" class="text-slate-300 hover:bg-slate-800 px-4 py-1.5 rounded-lg text-sm font-medium transition">하이브리드 V3 전략</button>
-      <button onclick="switchTab('settings')" id="dtab-settings" class="text-slate-300 hover:bg-slate-800 px-4 py-1.5 rounded-lg text-sm font-medium transition">시트연동 설정</button>
+      <button onclick="switchTab('signal')" id="dtab-signal" class="text-slate-300 hover:bg-slate-800 px-4 py-1.5 rounded-lg text-sm font-medium transition">신호등 & 자동주문</button>
+      <button onclick="switchTab('history')" id="dtab-history" class="text-slate-300 hover:bg-slate-800 px-4 py-1.5 rounded-lg text-sm font-medium transition">매매·인출 이력</button>
+      <button onclick="switchTab('holdings')" id="dtab-holdings" class="text-slate-300 hover:bg-slate-800 px-4 py-1.5 rounded-lg text-sm font-medium transition">보유 종목</button>
+      <button onclick="switchTab('strategy')" id="dtab-strategy" class="text-slate-300 hover:bg-slate-800 px-4 py-1.5 rounded-lg text-sm font-medium transition">V3 전략 가이드</button>
+      <button onclick="switchTab('settings')" id="dtab-settings" class="text-slate-300 hover:bg-slate-800 px-4 py-1.5 rounded-lg text-sm font-medium transition">연동 설정</button>
     </nav>
   </header>
 
@@ -44,21 +45,21 @@
     <section class="bg-slate-900 text-white rounded-2xl p-4 md:p-5 shadow-md space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 pb-2.5">
         <div class="flex items-center gap-2">
-          <span class="text-xs font-bold bg-amber-400 text-slate-900 px-2 py-0.5 rounded-full">오늘의 종합 상황판</span>
+          <span class="text-xs font-bold bg-amber-400 text-slate-900 px-2 py-0.5 rounded-full">Auto v1 종합 상황판</span>
           <span id="briefTodayDate" class="text-xs text-slate-300">-</span>
         </div>
         <span id="dateAlertBadge" class="text-xs font-bold bg-indigo-500 text-white px-2.5 py-0.5 rounded-full">D-Day</span>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs md:text-sm">
         <div class="bg-slate-800/80 rounded-xl p-3 space-y-1">
-          <p class="text-[11px] font-semibold text-slate-400">1. 지금 시장 · 수익 상태</p>
+          <p class="text-[11px] font-semibold text-slate-400">1. 시장 상태 · 이동형 수익률</p>
           <p id="briefMarketLine" class="font-bold text-white">-</p>
           <p id="briefReturnLine" class="text-[11px] text-emerald-300">-</p>
         </div>
         <div class="bg-slate-800/80 rounded-xl p-3 space-y-1">
-          <p class="text-[11px] font-semibold text-slate-400">2. 지금 당장 할 행동</p>
+          <p class="text-[11px] font-semibold text-slate-400">2. 자동 판정 · 지금 할 행동</p>
           <p id="briefActionNow" class="font-bold text-amber-300">-</p>
-          <button onclick="switchTab('signal')" class="text-[11px] text-slate-300 underline hover:text-white">종목별 주문 주수 계산기 열기 →</button>
+          <button onclick="switchTab('signal')" class="text-[11px] text-slate-300 underline hover:text-white">자동 매도 주문표 확인 →</button>
         </div>
         <div class="bg-slate-800/80 rounded-xl p-3 space-y-1.5">
           <div class="flex items-center justify-between">
@@ -96,13 +97,13 @@
     <section id="pane-dash" class="space-y-4">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200">
-          <h2 class="text-base font-bold text-slate-900 mb-3">계좌별 자산 배분 (자동 집계)</h2>
+          <h2 class="text-base font-bold text-slate-900 mb-3">계좌별 자산 배분</h2>
           <div class="h-64 flex justify-center">
             <canvas id="allocChart"></canvas>
           </div>
         </div>
         <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-3">
-          <h2 class="text-base font-bold text-slate-900">핵심 지표 & 수익률 트리거 (+20% / +40%)</h2>
+          <h2 class="text-base font-bold text-slate-900">핵심 지표 & 자동 이동형 트리거 (+20% / +40%)</h2>
           <div class="space-y-2 text-sm">
             <div class="flex justify-between p-2.5 bg-slate-50 rounded-lg">
               <span class="text-slate-600">적용 기준 환율 (원/USD)</span>
@@ -113,8 +114,8 @@
               <span id="chkPeak" class="font-bold text-slate-900">-</span>
             </div>
             <div class="flex justify-between p-2.5 bg-slate-50 rounded-lg">
-              <span class="text-slate-600">수익률 기준점 (직전 인출 후 USD)</span>
-              <span id="chkCost" class="font-bold text-slate-900">-</span>
+              <span class="text-slate-600">자동 기준점 (최근 인출·매수 기준)</span>
+              <span id="chkBase" class="font-bold text-slate-900">-</span>
             </div>
             <div class="flex justify-between p-2.5 bg-slate-50 rounded-lg">
               <span class="text-slate-600">버퍼 자산 (ISA SOFR + CMA)</span>
@@ -125,18 +126,17 @@
               <span id="chkIncome" class="font-bold text-slate-900">-</span>
             </div>
           </div>
-          <!-- Profit Trigger Progress -->
           <div class="pt-1 space-y-2 text-xs">
             <div class="flex items-center justify-between">
-              <span class="font-bold text-slate-700">기준점 대비 수익률 트리거 (이동형, 직투 USD)</span>
-              <div class="flex items-center gap-2"><span id="triggerPctBadge" class="font-mono font-bold text-slate-600">매수 전</span><button onclick="resetRollingBaseline()" class="text-[10px] bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-2 py-0.5 rounded">기준점 갱신</button></div>
+              <span class="font-bold text-slate-700">기준점 대비 수익률 (이력 기반 자동 이동)</span>
+              <span id="triggerPctBadge" class="font-mono font-bold text-slate-600">매수 전</span>
             </div>
             <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
               <div id="triggerBar" class="bg-emerald-500 h-2.5 rounded-full transition-all" style="width: 0%"></div>
             </div>
             <div class="flex justify-between text-[11px] text-slate-500">
-              <span>0% (본전)</span>
-              <span class="font-semibold text-emerald-700">+20% (1년 치 현금화)</span>
+              <span>0% (직전 기준점)</span>
+              <span class="font-semibold text-emerald-700">+20% (1년 치 선제 확보)</span>
               <span class="font-semibold text-amber-700">+40% (+1년 치 추가)</span>
             </div>
           </div>
@@ -144,48 +144,33 @@
       </div>
     </section>
 
-    <!-- TAB 2: HOLDINGS -->
-    <section id="pane-holdings" class="hidden space-y-4">
-      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200">
-        <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
-          <h2 class="text-base font-bold text-slate-900">전체 보유 종목 현황 (구글 시트 실시간 반영)</h2>
-          <span class="text-xs text-slate-500">종목 추가·수량 변경은 구글 시트에서 수정 후 [시트 동기화] 클릭</span>
-        </div>
-        <div id="holdingsList" class="space-y-2.5"></div>
-      </div>
-    </section>
-
-    <!-- TAB 3: SIGNAL & ORDER CALCULATOR (간결 버전: 수식/로직 제거) -->
+    <!-- TAB 2: SIGNAL & AUTO ORDER -->
     <section id="pane-signal" class="hidden space-y-4">
       <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-base font-bold text-slate-900">1. 증권사 앱 입력용 자동 매도 주문표</h2>
-            <p class="text-xs text-slate-500">목표 비중(SPYM 50% : QQQM 35% : VFLO 15%) 초과분부터 자동 계산합니다.</p>
+            <h2 class="text-base font-bold text-slate-900">1. 증권사 앱 입력용 자동 매도 주문표 (무입력 완전 자동)</h2>
+            <p class="text-xs text-slate-500" id="autoOrderReason">신호등·버퍼 연수·매매이력을 종합해 목표 매도 금액을 자동으로 결정합니다.</p>
           </div>
-          <div class="flex items-center gap-2 text-xs">
-            <label class="font-semibold text-slate-600">목표 현금화(만원):</label>
-            <input id="inpSellTargetKrw" type="number" value="1800" step="100" oninput="renderOrderTable()"
-              class="w-24 border border-slate-300 rounded-lg px-2 py-1 text-right font-bold bg-amber-50" />
-          </div>
+          <span id="autoTargetBadge" class="text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 px-3 py-1 rounded-full">자동 산출 중</span>
         </div>
         <div id="orderTableBox" class="overflow-x-auto"></div>
       </div>
 
       <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-3">
-        <h2 class="text-base font-bold text-slate-900">2. 신호등 3단계 판정 기준</h2>
+        <h2 class="text-base font-bold text-slate-900">2. 자동 판정 규칙 (입력 불필요)</h2>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
           <div class="p-3.5 rounded-lg border border-emerald-200 bg-emerald-50 space-y-1">
             <p class="font-bold text-emerald-800 text-sm">초록불 (-5% 이내)</p>
-            <p class="text-emerald-900">직투 100% 매도 (목표 비중 초과분 우선 리밸런싱)</p>
+            <p class="text-emerald-900">자동으로 <strong>1,800만 원(100%)</strong> 매도 주수 계산 (비중 초과분 우선)</p>
           </div>
           <div class="p-3.5 rounded-lg border border-amber-200 bg-amber-50 space-y-1">
             <p class="font-bold text-amber-800 text-sm">연두불 (-5% ~ -10%)</p>
-            <p class="text-amber-900">직투 50~100% 매도 (덜 빠진 VFLO·SPYM 위주)</p>
+            <p class="text-amber-900">버퍼 2년 치↑ 시 <strong>900만 원(50%)</strong>, 미만 시 <strong>1,800만 원(100%)</strong> 자동 결정</p>
           </div>
           <div class="p-3.5 rounded-lg border border-rose-200 bg-rose-50 space-y-1">
             <p class="font-bold text-rose-800 text-sm">빨간불 (-10% 초과 하락)</p>
-            <p class="text-rose-900">직투 매도 중단, ISA(SOFR)·CMA 버퍼 인출</p>
+            <p class="text-rose-900">자동으로 <strong>0주(매도 차단)</strong>, ISA(SOFR)·CMA 버퍼 인출 안내</p>
           </div>
         </div>
       </div>
@@ -196,13 +181,37 @@
           <input id="mddSlider" type="range" min="-40" max="5" step="1" value="0" oninput="simulateMdd(this.value)" class="w-full accent-slate-900" />
           <span id="mddSliderVal" class="text-sm font-bold w-14 text-right">0%</span>
         </div>
-        <p id="simResultText" class="text-xs md:text-sm font-medium text-slate-700 bg-slate-50 p-3 rounded-lg">슬라이더를 움직여 전고점 대비 하락률에 따른 실행 가이드를 테스트해 보세요.</p>
+        <p id="simResultText" class="text-xs md:text-sm font-medium text-slate-700 bg-slate-50 p-3 rounded-lg">슬라이더를 움직여 전고점 대비 하락률에 따른 자동 실행 결과를 테스트해 보세요.</p>
       </div>
     </section>
 
-    <!-- TAB 4: COMPREHENSIVE STRATEGY GUIDE -->
+    <!-- TAB 3: TRANSACTION HISTORY -->
+    <section id="pane-history" class="hidden space-y-4">
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-3">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">매매 · 인출 이력 (구글 시트 <code>매매이력</code> 탭 자동 연동)</h2>
+            <p class="text-xs text-slate-500">거래가 있을 때마다 구글 시트 <code>매매이력</code> 탭에 한 줄만 추가하면 모든 판단·수량·알림이 자동 갱신됩니다.</p>
+          </div>
+          <span id="historyCountBadge" class="text-xs font-bold bg-slate-100 text-slate-700 px-2.5 py-1 rounded-full">0건</span>
+        </div>
+        <div id="historyTableBox" class="overflow-x-auto"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: HOLDINGS -->
+    <section id="pane-holdings" class="hidden space-y-4">
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200">
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+          <h2 class="text-base font-bold text-slate-900">전체 보유 종목 현황</h2>
+          <span class="text-xs text-slate-500"><code>보유현황</code> 탭의 수량은 <code>매매이력</code>의 SUMIFS로 자동 집계됩니다.</span>
+        </div>
+        <div id="holdingsList" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: STRATEGY GUIDE -->
     <section id="pane-strategy" class="hidden space-y-4">
-      <!-- Intro -->
       <div class="bg-slate-900 text-white rounded-2xl p-5 space-y-2">
         <span class="text-[11px] font-bold bg-amber-400 text-slate-900 px-2 py-0.5 rounded-full">전략 한눈에 보기</span>
         <h2 class="text-lg font-bold">하이브리드 FIRE V3 전략이란?</h2>
@@ -211,25 +220,9 @@
           <strong>① 성장주 중심의 해외 직투 계좌(SPYM·QQQM·VFLO)</strong>로 자산을 키우고,
           <strong>② 하락장 방어용 달러 버퍼(ISA SOFR·CMA)</strong>로 폭락장에서 주식을 헐값에 팔지 않도록 설계한 <strong>은퇴 자가배당(매도 인출) 전략</strong>입니다.
         </p>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 pt-2 text-xs">
-          <div class="bg-slate-800 rounded-xl p-3">
-            <p class="font-bold text-emerald-300">왜 성장주 + 자가배당인가?</p>
-            <p class="text-slate-300 mt-1">연 배당금 대신 필요한 만큼만 매도하면 양도소득세 연 250만 원 기본공제를 활용하고, 건보료 1,000만 원 기준도 안전하게 지킬 수 있습니다.</p>
-          </div>
-          <div class="bg-slate-800 rounded-xl p-3">
-            <p class="font-bold text-amber-300">왜 ISA·CMA 버퍼가 필요한가?</p>
-            <p class="text-slate-300 mt-1">주식 시장이 전고점 대비 -10% 넘게 빠졌을 때 주식을 팔지 않고 버퍼에서 1~2년 생활비를 꺼내 쓰며 반등을 기다리기 위함입니다.</p>
-          </div>
-          <div class="bg-slate-800 rounded-xl p-3">
-            <p class="font-bold text-indigo-300">왜 연금저축·IRP를 병행하는가?</p>
-            <p class="text-slate-300 mt-1">노후(만 55세 이후)까지 과세를 이연하고 세액공제 혜택을 챙겨, 장기 복리 효과와 절세를 동시에 확보합니다.</p>
-          </div>
-        </div>
       </div>
-
-      <!-- Portfolio Table -->
       <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-3">
-        <h3 class="text-base font-bold text-slate-900">1. 계좌별 포트폴리오 구성 (2028년 3월 세팅 기준)</h3>
+        <h3 class="text-base font-bold text-slate-900">1. 계좌별 포트폴리오 구성</h3>
         <div class="overflow-x-auto">
           <table class="w-full text-xs text-left border-collapse">
             <thead>
@@ -241,93 +234,58 @@
               </tr>
             </thead>
             <tbody>
-              <tr><td class="p-2.5 border border-slate-200 font-semibold">해외 직투</td><td class="p-2.5 border border-slate-200">SPYM (S&amp;P 500)</td><td class="p-2.5 border border-slate-200 text-right font-bold">50%</td><td class="p-2.5 border border-slate-200">미국 대형주 핵심 성장 엔진, 낮은 보수</td></tr>
+              <tr><td class="p-2.5 border border-slate-200 font-semibold">해외 직투</td><td class="p-2.5 border border-slate-200">SPYM (S&amp;P 500)</td><td class="p-2.5 border border-slate-200 text-right font-bold">50%</td><td class="p-2.5 border border-slate-200">미국 대형주 핵심 성장 엔진</td></tr>
               <tr><td class="p-2.5 border border-slate-200 font-semibold">해외 직투</td><td class="p-2.5 border border-slate-200">QQQM (나스닥 100)</td><td class="p-2.5 border border-slate-200 text-right font-bold">35%</td><td class="p-2.5 border border-slate-200">장기 수익률 극대화(성장 가속기)</td></tr>
-              <tr><td class="p-2.5 border border-slate-200 font-semibold">해외 직투</td><td class="p-2.5 border border-slate-200">VFLO (잉여현금흐름)</td><td class="p-2.5 border border-slate-200 text-right font-bold">15%</td><td class="p-2.5 border border-slate-200">현금흐름 우수한 가치주, 하락장 방어·리밸런싱</td></tr>
-              <tr><td class="p-2.5 border border-slate-200 font-semibold">중개형 ISA (1억)</td><td class="p-2.5 border border-slate-200">KODEX 미국달러SOFR금리액티브 (455030)</td><td class="p-2.5 border border-slate-200 text-right font-bold">70%</td><td class="p-2.5 border border-slate-200">건보료 0원 달러 현금 버퍼 (폭락장 생활비)</td></tr>
+              <tr><td class="p-2.5 border border-slate-200 font-semibold">해외 직투</td><td class="p-2.5 border border-slate-200">VFLO (잉여현금흐름)</td><td class="p-2.5 border border-slate-200 text-right font-bold">15%</td><td class="p-2.5 border border-slate-200">하락장 방어·리밸런싱</td></tr>
+              <tr><td class="p-2.5 border border-slate-200 font-semibold">중개형 ISA (1억)</td><td class="p-2.5 border border-slate-200">KODEX 미국달러SOFR금리액티브 (455030)</td><td class="p-2.5 border border-slate-200 text-right font-bold">70%</td><td class="p-2.5 border border-slate-200">건보료 0원 달러 현금 버퍼</td></tr>
               <tr><td class="p-2.5 border border-slate-200 font-semibold">중개형 ISA (1억)</td><td class="p-2.5 border border-slate-200">KODEX 미국배당커버드콜액티브 (441640)</td><td class="p-2.5 border border-slate-200 text-right font-bold">30%</td><td class="p-2.5 border border-slate-200">비과세·분리과세 현금흐름 보조</td></tr>
-              <tr><td class="p-2.5 border border-slate-200 font-semibold">연금저축 / IRP</td><td class="p-2.5 border border-slate-200">TIGER 미국S&amp;P500 / 나스닥100 / 머니마켓</td><td class="p-2.5 border border-slate-200 text-right font-bold">세액·노후</td><td class="p-2.5 border border-slate-200">세액공제 한도 확보 및 55세 이후 연금 수령</td></tr>
-              <tr><td class="p-2.5 border border-slate-200 font-semibold">CMA 비상금</td><td class="p-2.5 border border-slate-200">발행어음 / RP (2,000만~3,517만)</td><td class="p-2.5 border border-slate-200 text-right font-bold">100%</td><td class="p-2.5 border border-slate-200">즉시 출금 가능한 1년 치 생활비 브리지</td></tr>
+              <tr><td class="p-2.5 border border-slate-200 font-semibold">연금저축 / IRP</td><td class="p-2.5 border border-slate-200">TIGER 미국S&amp;P500 / 나스닥100 / 머니마켓</td><td class="p-2.5 border border-slate-200 text-right font-bold">세액·노후</td><td class="p-2.5 border border-slate-200">세액공제 및 55세 이후 연금 수령</td></tr>
+              <tr><td class="p-2.5 border border-slate-200 font-semibold">CMA 비상금</td><td class="p-2.5 border border-slate-200">발행어음 / RP</td><td class="p-2.5 border border-slate-200 text-right font-bold">100%</td><td class="p-2.5 border border-slate-200">즉시 출금 가능한 생활비 브리지</td></tr>
             </tbody>
           </table>
         </div>
       </div>
-
-      <!-- Age-based Cashflow -->
-      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-3">
-        <h3 class="text-base font-bold text-slate-900">2. 나이별 · 생애 주기별 현금흐름 계획</h3>
-        <div class="overflow-x-auto">
-          <table class="w-full text-xs text-left border-collapse">
-            <thead>
-              <tr class="bg-slate-100 text-slate-700">
-                <th class="p-2.5 border border-slate-200">단계 / 시기</th>
-                <th class="p-2.5 border border-slate-200">핵심 생활비 재원</th>
-                <th class="p-2.5 border border-slate-200">운용 포인트</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td class="p-2.5 border border-slate-200 font-bold">1단계: 2028년 3월 (은퇴 출발)</td>
-                <td class="p-2.5 border border-slate-200">퇴직수당·기존 자산 세팅 완료</td>
-                <td class="p-2.5 border border-slate-200">ISA·CMA 즉시 세팅, 해외 직투 4주 분할 매수</td>
-              </tr>
-              <tr>
-                <td class="p-2.5 border border-slate-200 font-bold">2단계: 은퇴 초기 ~ 만 54세 (브리지기)</td>
-                <td class="p-2.5 border border-slate-200">해외 직투 자가배당(연 1,800만) + ISA·CMA 버퍼</td>
-                <td class="p-2.5 border border-slate-200">신호등에 따라 직투 매도/버퍼 인출 스위칭, 건보료 1,000만 이하 유지</td>
-              </tr>
-              <tr>
-                <td class="p-2.5 border border-slate-200 font-bold">3단계: 만 55세 ~ 64세 (사적연금 개시기)</td>
-                <td class="p-2.5 border border-slate-200">연금저축·IRP 개시 + 해외 직투 자가배당 축소</td>
-                <td class="p-2.5 border border-slate-200">저율 연금소득세(3.3~5.5%) 구간(연 1,500만 이하)에 맞춰 수령 시작</td>
-              </tr>
-              <tr>
-                <td class="p-2.5 border border-slate-200 font-bold">4단계: 만 65세 이후 (국민연금 합류기)</td>
-                <td class="p-2.5 border border-slate-200">국민연금 + 사적연금 + 직투 잔여 자산</td>
-                <td class="p-2.5 border border-slate-200">공적연금이 기본 생활비를 받쳐주므로 직투 인출 부담 대폭 감소</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Calendar & Rules -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-2.5">
-          <h3 class="text-sm font-bold text-slate-900">3. 시기별 연간 실행 액션</h3>
-          <ul class="text-xs text-slate-700 space-y-2 leading-relaxed">
-            <li>• <strong>2028년 3월 (1~4주차):</strong> 퇴직수당 수령 직후 ISA·CMA 즉시 세팅, 해외 직투는 주 1회(4회) 기계적 분할 매수. 완료 후 시트에 매수기준일·수량 기록.</li>
-            <li>• <strong>매년 1월 6~8일:</strong> 대시보드 신호등 확인 후 그해 생활비(1,800만 원) 자가배당 매도 또는 버퍼 인출.</li>
-            <li>• <strong>매년 12월 1~7일:</strong> 연금저축·IRP 세액공제 한도 납입 및 연간 금융소득(1,000만 원) 점검.</li>
-            <li>• <strong>연중 상시 (+20% / +40% 돌파):</strong> 직전 기준점 대비 +20% 돌파 시 내년 1년 치 선제 확보, +40% 돌파 시 +1년 치 추가 확보(최대 2년 치 3,600만 원) 후 [기준점 갱신] 클릭.</li>
+        <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-2">
+          <h3 class="text-sm font-bold text-slate-900">2. 나이별 현금흐름 로드맵</h3>
+          <ul class="text-xs text-slate-700 space-y-1.5 leading-relaxed">
+            <li>• <strong>2028년 3월:</strong> 퇴직 직후 ISA·CMA 세팅, 직투 4주 분할 매수 후 <code>매매이력</code> 기록</li>
+            <li>• <strong>은퇴 초기 ~ 만 54세:</strong> 직투 자가배당(연 1,800만) + ISA·CMA 버퍼 스위칭</li>
+            <li>• <strong>만 55세 ~ 64세:</strong> 연금저축·IRP 저율과세 구간(연 1,500만 이하) 개시</li>
+            <li>• <strong>만 65세 이후:</strong> 국민연금 합류, 직투 인출 부담 대폭 감소</li>
           </ul>
         </div>
-        <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-2.5">
-          <h3 class="text-sm font-bold text-slate-900">4. 꼭 지켜야 할 주의사항</h3>
-          <ul class="text-xs text-slate-700 space-y-2 leading-relaxed">
-            <li>• <strong>건보료 1,000만 원 방어:</strong> 직투 배당금 + CMA 이자 합계가 연 1,000만 원을 넘지 않도록 초과 현금은 건보료 0원인 <strong>ISA(SOFR)</strong>로 이동.</li>
-            <li>• <strong>양도소득세 절세:</strong> 11~12월에 +40% 추가 매도가 겹치면 <strong>다음 해 1월 초로 이월</strong>해 연 250만 원 기본공제를 한 번 더 활용.</li>
-            <li>• <strong>버퍼 바닥 예외 규칙:</strong> 장기 폭락으로 CMA·SOFR 버퍼가 모두 소진된 경우에만 최소 생활비만큼 직투 매도.</li>
+        <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-2">
+          <h3 class="text-sm font-bold text-slate-900">3. 세금 · 건보료 주의사항</h3>
+          <ul class="text-xs text-slate-700 space-y-1.5 leading-relaxed">
+            <li>• <strong>건보료 1,000만 원 방어:</strong> 초과 현금은 건보료 0원인 ISA(SOFR)로 이동</li>
+            <li>• <strong>양도세 절세:</strong> 11~12월 +40% 추가 매도 물량은 1월 초로 이월 검토</li>
+            <li>• <strong>버퍼 원칙:</strong> 평소 1~2년 치 상시 유지, 빨간불(-10% 초과)에만 봉인 해제</li>
           </ul>
         </div>
       </div>
     </section>
 
-    <!-- TAB 5: SETTINGS (매수 원금 수동 입력 제거, 구글 시트 CSV 연동만 유지) -->
-    <section id="pane-settings" class="hidden space-y-5">
+    <!-- TAB 6: SETTINGS -->
+    <section id="pane-settings" class="hidden space-y-4">
       <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-4">
-        <h2 class="text-base font-bold text-slate-900">구글 시트 CSV 연동 설정</h2>
+        <h2 class="text-base font-bold text-slate-900">구글 시트 CSV 2개 연동 설정</h2>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">구글 시트 CSV 웹 게시 주소 (URL)</label>
-          <input id="inpCsvUrl" type="url" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv"
+          <label class="block text-xs font-bold text-slate-700 mb-1">1) <code>보유현황</code> 탭 CSV 주소 (필수)</label>
+          <input id="inpHoldingsUrl" type="url" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?gid=...&output=csv"
             class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm bg-amber-50" />
-          <p class="text-[11px] text-slate-500 mt-1.5">
-            수익률 기준점(USD)은 구글 시트 <code>META / BASE_USD</code> 행 또는 대시보드의 [기준점 갱신] 버튼으로 매년 이동시키며, 시트에 값이 없을 경우 기본값(<strong>$571,428</strong>, 약 8억 원 기준)을 자동 사용합니다.
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">2) <code>매매이력</code> 탭 CSV 주소 (자동화 핵심)</label>
+          <input id="inpHistoryUrl" type="url" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?gid=...&output=csv"
+            class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm bg-amber-50" />
+          <p class="text-[11px] text-slate-500 mt-1">
+            열 순서: <code>날짜 | 구분 | 티커 | 수량 | 단가 | 메모</code> (구분: <code>초기매수</code>, <code>추가매수</code>, <code>생활비매도</code>, <code>선제매도</code>, <code>버퍼인출</code>)
           </p>
         </div>
         <div class="flex flex-wrap gap-2">
           <button onclick="saveSettingsAndSync()" class="bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold px-5 py-2.5 rounded-lg">연결 저장 & 즉시 동기화</button>
-          <button onclick="clearCsvUrl()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-medium px-4 py-2.5 rounded-lg">연결 초기화</button>
+          <button onclick="clearAllUrls()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-medium px-4 py-2.5 rounded-lg">연결 초기화</button>
         </div>
       </div>
     </section>
@@ -335,20 +293,21 @@
 
   <!-- Mobile Bottom Nav -->
   <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 flex justify-around py-2 z-30 text-[10px] text-slate-500">
-    <button onclick="switchTab('dash')" id="mtab-dash" class="mobile-tab-active flex flex-col items-center px-2 py-1">상황판</button>
-    <button onclick="switchTab('holdings')" id="mtab-holdings" class="flex flex-col items-center px-2 py-1">종목</button>
-    <button onclick="switchTab('signal')" id="mtab-signal" class="flex flex-col items-center px-2 py-1">신호등·주문</button>
-    <button onclick="switchTab('strategy')" id="mtab-strategy" class="flex flex-col items-center px-2 py-1">V3전략</button>
-    <button onclick="switchTab('settings')" id="mtab-settings" class="flex flex-col items-center px-2 py-1">연동</button>
+    <button onclick="switchTab('dash')" id="mtab-dash" class="mobile-tab-active flex flex-col items-center px-1.5 py-1">상황판</button>
+    <button onclick="switchTab('signal')" id="mtab-signal" class="flex flex-col items-center px-1.5 py-1">자동주문</button>
+    <button onclick="switchTab('history')" id="mtab-history" class="flex flex-col items-center px-1.5 py-1">이력</button>
+    <button onclick="switchTab('holdings')" id="mtab-holdings" class="flex flex-col items-center px-1.5 py-1">종목</button>
+    <button onclick="switchTab('settings')" id="mtab-settings" class="flex flex-col items-center px-1.5 py-1">연동</button>
   </nav>
 
   <script>
-    const DEFAULT_COST_BASIS_USD = 571428; // 약 8억 원 기준 (시트 META/COST_USD 연동 시 시트값 우선)
+    const KEY_HOLDINGS_URL = "fire_v3_auto_holdings_url";
+    const KEY_HISTORY_URL  = "fire_v3_auto_history_url";
+    const DEFAULT_COST_USD = 571428;
 
     const DEFAULT_DATA = {
       fx: 1400,
       peakUsd: 607857,
-      costUsd: DEFAULT_COST_BASIS_USD,
       annualIncome: 822,
       holdings: [
         { acct: "해외 직투", name: "SPDR Portfolio S&P 500 ETF", ticker: "SPYM", curr: "USD", qty: 0, price: 0, krw: 0, tgt: 50 },
@@ -365,101 +324,45 @@
     };
 
     let appData = DEFAULT_DATA;
+    let txHistory = [];
     let allocChart = null;
     let currentSignal = "초록불";
-    const STORAGE_URL_KEY = "fire_v3_sheet_csv_url";
-    const STORAGE_BASE_USD_KEY = "fire_v3_rolling_base_usd";
 
     function fmtNum(n) { return Math.round(n || 0).toLocaleString("ko-KR"); }
     function parseCleanNum(s) { return parseFloat(String(s || "0").replace(/[^0-9.-]/g, "")) || 0; }
-
-    function updateDateAlert() {
-      const now = new Date();
-      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      document.getElementById("briefTodayDate").innerText = `기준일: ${today.getFullYear()}.${String(today.getMonth()+1).padStart(2,'0')}.${String(today.getDate()).padStart(2,'0')}`;
-
-      const events = [
-        {
-          date: new Date(2028, 2, 1),
-          title: "2028년 3월 퇴직 직후 초기 포트폴리오 세팅",
-          steps: [
-            "① ISA(1억): SOFR 70% · 배당커버드콜 30% 즉시 매수",
-            "② CMA 비상금: 2,000만 원(발행어음/RP) 예치",
-            "③ 해외 직투: SPYM 50%·QQQM 35%·VFLO 15% 4주 분할 매수",
-            "④ 완료 후 구글 시트에 매수기준일(K3)·수량(E5:E7) 입력"
-          ]
-        }
-      ];
-
-      const y = today.getFullYear();
-      [y, y + 1].forEach(yr => {
-        if (yr >= 2028) {
-          events.push({
-            date: new Date(yr, 0, 6),
-            title: `${yr}년 1월 초 생활비 자가배당 실행`,
-            steps: [
-              "① 대시보드 [신호등 & 주문계산] 탭에서 초록/연두/빨간불 확인",
-              "② 초록·연두불: 계산된 주수만큼 직투 매도(연 1,800만 원)",
-              "③ 빨간불: 직투 매도 중단, ISA(SOFR)·CMA 버퍼에서 인출",
-              "④ 매도 후 잔여 수량을 구글 시트 E5:E7에 업데이트"
-            ]
-          });
-          events.push({
-            date: new Date(yr, 11, 1),
-            title: `${yr}년 12월 연금저축·IRP 및 건보료 점검`,
-            steps: [
-              "① 연금저축·IRP 세액공제 한도 납입 여부 확인",
-              "② 직투 배당금 + CMA 이자 합계 1,000만 원 미만 체크",
-              "③ +40% 추가 매도 대상 시 1월 초로 이월해 절세 준비"
-            ]
-          });
-        }
-      });
-
-      const upcoming = events.filter(e => e.date >= today).sort((a, b) => a.date - b.date)[0];
-      if (!upcoming) return;
-      const diffDays = Math.ceil((upcoming.date - today) / (1000 * 60 * 60 * 24));
-      const dStr = `${upcoming.date.getFullYear()}.${String(upcoming.date.getMonth()+1).padStart(2,'0')}.${String(upcoming.date.getDate()).padStart(2,'0')}`;
-
-      document.getElementById("dateAlertBadge").innerText = diffDays === 0 ? "오늘 실행!" : `D-${diffDays}`;
-      document.getElementById("dateAlertExactDate").innerText = dStr;
-      document.getElementById("dateAlertTitle").innerText = upcoming.title;
-      document.getElementById("dateAlertSteps").innerHTML = upcoming.steps.map(s => `<li>${s}</li>`).join("");
-    }
 
     function parseCSV(text) {
       const lines = text.trim().split(/\r?\n/);
       const result = [];
       for (let i = 1; i < lines.length; i++) {
         const row = lines[i].match(/(".*?"|[^",]+)(?=\s*,|\s*$)/g);
-        if (!row || row.length < 7) continue;
+        if (!row || row.length < 4) continue;
         result.push(row.map(c => c.replace(/^"|"$/g, "").trim()));
       }
       return result;
     }
 
-    async function syncFromGoogleSheet() {
-      const url = localStorage.getItem(STORAGE_URL_KEY) || document.getElementById("inpCsvUrl").value.trim();
-      if (!url) {
-        document.getElementById("syncStatusText").innerText = "연동 탭에서 구글 시트 CSV 주소를 입력해 주세요.";
+    async function syncAll() {
+      const hUrl = localStorage.getItem(KEY_HOLDINGS_URL) || document.getElementById("inpHoldingsUrl").value.trim();
+      const tUrl = localStorage.getItem(KEY_HISTORY_URL) || document.getElementById("inpHistoryUrl").value.trim();
+      if (!hUrl) {
+        document.getElementById("syncStatusText").innerText = "[연동 설정] 탭에서 보유현황·매매이력 CSV 주소를 입력해 주세요.";
         switchTab("settings");
         return;
       }
       document.getElementById("syncStatusText").innerText = "구글 시트 동기화 중...";
       try {
-        const res = await fetch(url + (url.includes("?") ? "&" : "?") + "t=" + Date.now());
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const csvText = await res.text();
-        const rows = parseCSV(csvText);
-        let fx = 1400, peakUsd = 607857, costUsd = DEFAULT_COST_BASIS_USD, annualIncome = 822;
-        const holdings = [];
+        const hRes = await fetch(hUrl + (hUrl.includes("?") ? "&" : "?") + "t=" + Date.now());
+        if (!hRes.ok) throw new Error("보유현황 CSV 로드 실패");
+        const hRows = parseCSV(await hRes.text());
 
-        rows.forEach(r => {
+        let fx = 1400, peakUsd = 607857, annualIncome = 822;
+        const holdings = [];
+        hRows.forEach(r => {
           const [acct, name, ticker, curr, qty, price, krw, tgt] = r;
           if (acct === "META") {
             if (ticker === "USDKRW") fx = parseCleanNum(price) || 1400;
             else if (ticker === "PEAK_USD") peakUsd = parseCleanNum(price) || 0;
-            else if (ticker === "BASE_USD" || ticker === "COST_USD") costUsd = parseCleanNum(price) || DEFAULT_COST_BASIS_USD;
             else if (ticker === "FIN_INC") annualIncome = parseCleanNum(price) || 0;
           } else if (acct && name) {
             holdings.push({
@@ -471,48 +374,156 @@
             });
           }
         });
+        appData = { fx, peakUsd, annualIncome, holdings };
 
-        appData = { fx, peakUsd, costUsd, annualIncome, holdings };
-        const now = new Date();
-        const timeStr = now.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
-        document.getElementById("syncStatusText").innerText = `동기화 완료 (${timeStr}) | 총 ${holdings.length}개 종목 연동됨`;
+        if (tUrl) {
+          const tRes = await fetch(tUrl + (tUrl.includes("?") ? "&" : "?") + "t=" + Date.now());
+          if (tRes.ok) {
+            const tRows = parseCSV(await tRes.text());
+            txHistory = tRows.map(r => ({
+              date: r[0] || "",
+              type: r[1] || "",
+              ticker: r[2] || "",
+              qty: parseCleanNum(r[3]),
+              price: parseCleanNum(r[4]),
+              memo: r[5] || ""
+            })).filter(x => x.date && x.type);
+            txHistory.sort((a, b) => b.date.localeCompare(a.date));
+          }
+        }
+
+        const timeStr = new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
+        document.getElementById("syncStatusText").innerText = `동기화 완료 (${timeStr}) | 종목 ${holdings.length}개 · 이력 ${txHistory.length}건`;
         renderAll();
       } catch (err) {
         document.getElementById("syncStatusText").innerText = "동기화 실패: CSV 웹 게시 주소가 정확한지 확인해 주세요.";
-        alert("구글 시트를 불러오지 못했습니다. [파일] → [공유] → [웹에 게시]에서 '쉼표로 구분된 값(.csv)' 주소인지 확인해 주세요.");
+        alert("구글 시트를 불러오지 못했습니다. [웹에 게시]의 CSV 주소인지 확인해 주세요.");
       }
     }
 
     function saveSettingsAndSync() {
-      const url = document.getElementById("inpCsvUrl").value.trim();
-      if (url) {
-        localStorage.setItem(STORAGE_URL_KEY, url);
-        syncFromGoogleSheet();
-      } else {
-        alert("구글 시트 CSV 주소를 입력해 주세요.");
-      }
+      const hUrl = document.getElementById("inpHoldingsUrl").value.trim();
+      const tUrl = document.getElementById("inpHistoryUrl").value.trim();
+      if (!hUrl) return alert("보유현황 CSV 주소를 입력해 주세요.");
+      localStorage.setItem(KEY_HOLDINGS_URL, hUrl);
+      if (tUrl) localStorage.setItem(KEY_HISTORY_URL, tUrl);
+      syncAll();
     }
 
-    function clearCsvUrl() {
-      localStorage.removeItem(STORAGE_URL_KEY);
-      document.getElementById("inpCsvUrl").value = "";
+    function clearAllUrls() {
+      localStorage.removeItem(KEY_HOLDINGS_URL);
+      localStorage.removeItem(KEY_HISTORY_URL);
+      document.getElementById("inpHoldingsUrl").value = "";
+      document.getElementById("inpHistoryUrl").value = "";
       appData = DEFAULT_DATA;
+      txHistory = [];
       document.getElementById("syncStatusText").innerText = "연결 초기화됨 (기본 데이터 표시 중)";
       renderAll();
     }
 
-    function renderOrderTable() {
+    function updateDateAlert(doneThisYear) {
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const yr = today.getFullYear();
+      document.getElementById("briefTodayDate").innerText = `기준일: ${yr}.${String(today.getMonth()+1).padStart(2,'0')}.${String(today.getDate()).padStart(2,'0')}`;
+
+      const events = [
+        {
+          date: new Date(2028, 2, 1),
+          title: "2028년 3월 초기 포트폴리오 세팅",
+          steps: [
+            "① ISA(1억)·CMA(2,000만) 즉시 세팅",
+            "② 해외 직투(SPYM·QQQM·VFLO) 4주 분할 매수",
+            "③ 매매이력 탭에 '초기매수' 3줄 기록"
+          ]
+        }
+      ];
+      [yr, yr + 1].forEach(y => {
+        if (y >= 2028 && !(y === yr && doneThisYear)) {
+          events.push({
+            date: new Date(y, 0, 6),
+            title: `${y}년 1월 초 생활비 자가배당 실행`,
+            steps: [
+              "① [신호등 & 자동주문] 탭에서 자동 계산된 주수 확인",
+              "② 증권사 앱에서 매도(빨간불은 버퍼 인출)",
+              "③ 매매이력 탭에 '생활비매도' 1줄 기록 → 자동 완료!"
+            ]
+          });
+        }
+        if (y >= 2028) {
+          events.push({
+            date: new Date(y, 11, 1),
+            title: `${y}년 12월 연금·건보료 점검`,
+            steps: [
+              "① 연금저축·IRP 세액공제 한도 납입 확인",
+              "② 연간 금융소득 1,000만 원 미만 점검"
+            ]
+          });
+        }
+      });
+
+      const upcoming = events.filter(e => e.date >= today).sort((a, b) => a.date - b.date)[0];
+      if (!upcoming) return;
+      const diffDays = Math.ceil((upcoming.date - today) / (1000 * 60 * 60 * 24));
+      document.getElementById("dateAlertBadge").innerText = diffDays === 0 ? "오늘 실행!" : `D-${diffDays}`;
+      document.getElementById("dateAlertExactDate").innerText = `${upcoming.date.getFullYear()}.${String(upcoming.date.getMonth()+1).padStart(2,'0')}.${String(upcoming.date.getDate()).padStart(2,'0')}`;
+      document.getElementById("dateAlertTitle").innerText = upcoming.title;
+      document.getElementById("dateAlertSteps").innerHTML = upcoming.steps.map(s => `<li>${s}</li>`).join("");
+    }
+
+    function renderHistory() {
+      const box = document.getElementById("historyTableBox");
+      document.getElementById("historyCountBadge").innerText = `${txHistory.length}건`;
+      if (txHistory.length === 0) {
+        box.innerHTML = `<div class="p-4 bg-slate-50 rounded-lg border border-slate-200 text-xs text-slate-600">아직 기록된 매매·인출 이력이 없습니다. 2028년 3월 초기 매수 후 구글 시트 <code>매매이력</code> 탭에 한 줄씩 기록해 보세요.</div>`;
+        return;
+      }
+      box.innerHTML = `
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700">
+              <th class="p-2 border border-slate-200">날짜</th>
+              <th class="p-2 border border-slate-200">구분</th>
+              <th class="p-2 border border-slate-200">티커</th>
+              <th class="p-2 border border-slate-200 text-right">수량</th>
+              <th class="p-2 border border-slate-200 text-right">단가</th>
+              <th class="p-2 border border-slate-200">메모</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${txHistory.map(t => `
+              <tr>
+                <td class="p-2 border border-slate-200 font-mono">${t.date}</td>
+                <td class="p-2 border border-slate-200 font-bold ${t.type.includes('매도')||t.type.includes('인출') ? 'text-rose-700' : 'text-emerald-700'}">${t.type}</td>
+                <td class="p-2 border border-slate-200 font-semibold">${t.ticker}</td>
+                <td class="p-2 border border-slate-200 text-right">${t.qty.toLocaleString()}</td>
+                <td class="p-2 border border-slate-200 text-right">${t.price.toLocaleString()}</td>
+                <td class="p-2 border border-slate-200 text-slate-500">${t.memo}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderAutoOrder(targetKrw, reasonText, doneThisYear) {
       const box = document.getElementById("orderTableBox");
-      const targetKrw = parseCleanNum(document.getElementById("inpSellTargetKrw").value) || 1800;
+      document.getElementById("autoOrderReason").innerText = reasonText;
+      document.getElementById("autoTargetBadge").innerText = doneThisYear ? "올해 인출 완료" : (targetKrw > 0 ? `자동 목표: ${fmtNum(targetKrw)}만 원` : "자동 매도: 0원 (중단)");
+
       const directs = appData.holdings.filter(h => h.curr === "USD");
       const totalUsd = directs.reduce((s, h) => s + (h.qty * h.price), 0);
 
-      if (totalUsd <= 0) {
-        box.innerHTML = `<div class="p-3 bg-slate-50 rounded-lg border border-slate-200 text-xs text-slate-600">현재 해외 직투 보유 수량이 <strong>0주(매수 전)</strong>입니다. 2028년 3월 매수 후 수량을 시트에 입력하면 증권사 앱에 바로 넣을 종목·매도 주수가 자동 계산됩니다.</div>`;
+      if (doneThisYear) {
+        box.innerHTML = `<div class="p-3.5 bg-emerald-50 rounded-lg border border-emerald-200 text-xs text-emerald-800 font-bold">매매이력 확인 결과, 올해 정규 생활비 인출이 이미 완료되었습니다! 추가 매도할 주수는 0주입니다.</div>`;
         return;
       }
-      if (currentSignal === "빨간불") {
-        box.innerHTML = `<div class="p-3 bg-rose-50 rounded-lg border border-rose-200 text-xs text-rose-800 font-bold">현재 [빨간불] 상태입니다. 해외 직투 매도 0주(보유 유지)! ISA(SOFR)·CMA 버퍼에서 ${fmtNum(targetKrw)}만 원 인출하세요.</div>`;
+      if (totalUsd <= 0) {
+        box.innerHTML = `<div class="p-3.5 bg-slate-50 rounded-lg border border-slate-200 text-xs text-slate-600">현재 해외 직투 보유 수량이 <strong>0주(매수 전)</strong>입니다. 2028년 3월 매수 이력이 반영되면 자동 주문 주수가 표시됩니다.</div>`;
+        return;
+      }
+      if (currentSignal === "빨간불" || targetKrw <= 0) {
+        box.innerHTML = `<div class="p-3.5 bg-rose-50 rounded-lg border border-rose-200 text-xs text-rose-800 font-bold">현재 [빨간불] 상태입니다. 해외 직투 매도 0주(강제 차단)! ISA(SOFR)·CMA 버퍼에서 1,800만 원 인출하세요.</div>`;
         return;
       }
 
@@ -568,23 +579,9 @@
       `;
     }
 
-    
-    function resetRollingBaseline() {
-      const directs = appData.holdings.filter(h => h.curr === "USD");
-      const totalUsd = directs.reduce((s, h) => s + (h.qty * h.price), 0);
-      if (totalUsd <= 0) {
-        alert("현재 해외 직투 보유 금액이 $0(매수 전)입니다. 2028년 3월 매수 후 수량을 시트에 반영한 뒤 눌러주세요.");
-        return;
-      }
-      localStorage.setItem(STORAGE_BASE_USD_KEY, String(Math.round(totalUsd)));
-      renderAll();
-      alert(`새 수익률 기준점이 $${fmtNum(totalUsd)} 로 갱신되었습니다. 이제 이 금액 대비 +20% / +40%를 추적합니다.`);
-    }
-
     function renderAll() {
       let totalKrw = 0, directUsd = 0, bufferKrw = 0;
       const acctMap = {};
-
       appData.holdings.forEach(h => {
         const valKrw = h.krw > 0 ? h.krw : (h.curr === "USD" ? (h.qty * h.price * appData.fx / 10000) : (h.qty * h.price));
         if (h.curr === "USD") directUsd += (h.qty * h.price);
@@ -593,63 +590,61 @@
         if (h.ticker === "455030" || h.acct.includes("CMA")) bufferKrw += valKrw;
       });
 
-      const mdd = appData.peakUsd > 0 ? (directUsd - appData.peakUsd) / appData.peakUsd * 100 : 0;
-      const savedBase = parseCleanNum(localStorage.getItem(STORAGE_BASE_USD_KEY));
-      const costBasisUsd = savedBase > 0 ? savedBase : (appData.costUsd || DEFAULT_COST_BASIS_USD);
-      const retPct = (directUsd > 0 && costBasisUsd > 0) ? ((directUsd - costBasisUsd) / costBasisUsd * 100) : null;
+      const bufferYears = bufferKrw / 1800;
+      const curYear = String(new Date().getFullYear());
+      const doneThisYear = txHistory.some(t => t.date.startsWith(curYear) && (t.type === "생활비매도" || t.type === "버퍼인출"));
 
-      document.getElementById("kpiTotalKrw").innerText = fmtNum(totalKrw) + " 만원";
-      document.getElementById("kpiDirectUsd").innerText = "$" + fmtNum(directUsd);
-      document.getElementById("kpiMdd").innerText = directUsd > 0 ? (mdd.toFixed(1) + "%") : "0.0%";
+      const lastResetTx = txHistory.find(t => t.type === "생활비매도" || t.type === "선제매도" || t.type === "초기매수");
+      const baseUsd = DEFAULT_COST_USD;
+      const mdd = appData.peakUsd > 0 ? (directUsd - appData.peakUsd) / appData.peakUsd * 100 : 0;
+      const retPct = (directUsd > 0 && baseUsd > 0) ? ((directUsd - baseUsd) / baseUsd * 100) : null;
 
       let sig = "초록불", color = "text-emerald-700", briefColor = "text-emerald-600", badgeCls = "bg-emerald-100 text-emerald-800";
-      let brief = "", actionNow = "";
+      let brief = "", actionNow = "", autoTargetKrw = 1800, reasonText = "";
 
       if (directUsd === 0) {
-        brief = "직투 $0 (매수 전 기본값)";
+        brief = "직투 $0 (매수 전 대기)";
         briefColor = "text-slate-500";
         actionNow = "관망 (2028년 3월 초기 매수 대기 중)";
+        autoTargetKrw = 0;
+        reasonText = "매수 전 상태입니다.";
       } else if (mdd < -10) {
         sig = "빨간불"; color = "text-rose-700"; briefColor = "text-rose-600"; badgeCls = "bg-rose-100 text-rose-800";
         brief = `매수 후 고점 대비 ${mdd.toFixed(1)}% (-10% 초과)`;
-        actionNow = "직투 매도 중단! ISA(SOFR)·CMA 버퍼 인출";
+        actionNow = doneThisYear ? "올해 버퍼 인출 완료 (관망)" : "직투 매도 차단! ISA(SOFR)·CMA 버퍼 1,800만 원 인출";
+        autoTargetKrw = 0;
+        reasonText = "빨간불(-10% 초과 하락)로 직투 매도가 자동 차단되었습니다.";
       } else if (mdd < -5) {
         sig = "연두불"; color = "text-amber-700"; briefColor = "text-amber-600"; badgeCls = "bg-amber-100 text-amber-800";
         brief = `매수 후 고점 대비 ${mdd.toFixed(1)}% (-5~-10%)`;
-        actionNow = "직투 50~100% 매도 (덜 빠진 VFLO·SPYM 위주)";
+        if (bufferYears >= 2) {
+          autoTargetKrw = 900;
+          reasonText = `연두불 + 버퍼 넉넉(${bufferYears.toFixed(1)}년 치) → 자동 50%(900만 원) 매도 + 버퍼 900만 원`;
+          actionNow = doneThisYear ? "올해 생활비 인출 완료 (관망)" : "직투 900만 원 매도 + 버퍼 900만 원 인출";
+        } else {
+          autoTargetKrw = 1800;
+          reasonText = `연두불 + 버퍼 보존(${bufferYears.toFixed(1)}년 치) → 자동 100%(1,800만 원) 매도`;
+          actionNow = doneThisYear ? "올해 생활비 인출 완료 (관망)" : "직투 1,800만 원 매도 (덜 빠진 종목 우선)";
+        }
       } else {
         brief = `매수 후 고점 대비 ${mdd.toFixed(1)}% (-5% 이내)`;
-        if (retPct !== null && retPct >= 40) {
-          actionNow = "+40% 돌파! +1년 치 추가 현금화 (총 2년 치·초과분 ISA SOFR)";
+        autoTargetKrw = 1800;
+        reasonText = "초록불(평온·상승장) → 자동 100%(1,800만 원) 목표 비중 초과분 우선 매도";
+        if (doneThisYear) {
+          actionNow = "올해 생활비 인출 완료! 내년 1월(또는 +20%)까지 관망";
+        } else if (retPct !== null && retPct >= 40) {
+          actionNow = "+40% 돌파! +1년 치 추가 현금화 (선제매도 기록)";
         } else if (retPct !== null && retPct >= 20) {
-          actionNow = "+20% 돌파! 내년 생활비 1년 치(1,800만) 선제 현금화";
+          actionNow = "+20% 돌파! 내년 생활비 1년 치 선제 확보";
         } else {
-          actionNow = "관망 (매도 0주) — 다음 고정 일정 또는 +20% 대기";
-        }
-      }
-
-      document.getElementById("briefMarketLine").innerText = `${sig} · ${brief}`;
-      document.getElementById("briefActionNow").innerText = actionNow;
-
-      if (retPct === null) {
-        document.getElementById("briefReturnLine").innerText = `매수 전 대기 상태 (기준 원금 $${fmtNum(costBasisUsd)})`;
-        document.getElementById("triggerPctBadge").innerText = "매수 전";
-        document.getElementById("triggerBar").style.width = "0%";
-      } else {
-        const clamped = Math.max(0, Math.min(100, (retPct / 40) * 100));
-        document.getElementById("triggerBar").style.width = clamped + "%";
-        document.getElementById("triggerBar").className = retPct >= 40 ? "bg-amber-500 h-2.5 rounded-full transition-all" : (retPct >= 20 ? "bg-emerald-500 h-2.5 rounded-full transition-all" : "bg-sky-500 h-2.5 rounded-full transition-all");
-        document.getElementById("triggerPctBadge").innerText = (retPct >= 0 ? "+" : "") + retPct.toFixed(1) + "%";
-        if (retPct >= 40) {
-          document.getElementById("briefReturnLine").innerText = `매수 원금 대비 +${retPct.toFixed(1)}% (+40% 돌파!)`;
-        } else if (retPct >= 20) {
-          document.getElementById("briefReturnLine").innerText = `매수 원금 대비 +${retPct.toFixed(1)}% (+40%까지 ${(40-retPct).toFixed(1)}% 남음)`;
-        } else {
-          document.getElementById("briefReturnLine").innerText = `매수 원금 대비 ${(retPct>=0?"+":"")}${retPct.toFixed(1)}% (+20%까지 ${(20-retPct).toFixed(1)}% 남음)`;
+          actionNow = "정규 생활비 1,800만 원 자동 매도 대상";
         }
       }
 
       currentSignal = sig;
+      document.getElementById("kpiTotalKrw").innerText = fmtNum(totalKrw) + " 만원";
+      document.getElementById("kpiDirectUsd").innerText = "$" + fmtNum(directUsd);
+      document.getElementById("kpiMdd").innerText = directUsd > 0 ? (mdd.toFixed(1) + "%") : "0.0%";
       document.getElementById("kpiSignal").innerText = sig;
       document.getElementById("kpiSignal").className = "text-lg md:text-2xl font-bold mt-1 " + color;
       document.getElementById("kpiSignalBrief").innerText = brief;
@@ -657,10 +652,25 @@
       document.getElementById("headerSignalBadge").innerText = sig;
       document.getElementById("headerSignalBadge").className = "px-2.5 py-1 rounded-full text-xs font-bold " + badgeCls;
 
+      document.getElementById("briefMarketLine").innerText = `${sig} · ${brief}`;
+      document.getElementById("briefActionNow").innerText = actionNow;
+      document.getElementById("briefReturnLine").innerText = lastResetTx
+        ? `최근 기준 이력: ${lastResetTx.date} (${lastResetTx.type})`
+        : "이력 연동 전 (매수 후 자동 추적)";
+
+      if (retPct === null) {
+        document.getElementById("triggerPctBadge").innerText = "매수 전";
+        document.getElementById("triggerBar").style.width = "0%";
+      } else {
+        const clamped = Math.max(0, Math.min(100, (retPct / 40) * 100));
+        document.getElementById("triggerBar").style.width = clamped + "%";
+        document.getElementById("triggerPctBadge").innerText = (retPct >= 0 ? "+" : "") + retPct.toFixed(1) + "%";
+      }
+
       document.getElementById("chkFx").innerText = fmtNum(appData.fx) + " 원/USD";
       document.getElementById("chkPeak").innerText = "$" + fmtNum(appData.peakUsd);
-      document.getElementById("chkCost").innerText = "$" + fmtNum(costBasisUsd);
-      document.getElementById("chkBuffer").innerText = `${fmtNum(bufferKrw)} 만원 (${(bufferKrw/1800).toFixed(1)}년)`;
+      document.getElementById("chkBase").innerText = lastResetTx ? `${lastResetTx.date} (${lastResetTx.type})` : `$${fmtNum(baseUsd)} (기본값)`;
+      document.getElementById("chkBuffer").innerText = `${fmtNum(bufferKrw)} 만원 (${bufferYears.toFixed(1)}년 치)`;
       document.getElementById("chkIncome").innerText = `${fmtNum(appData.annualIncome)} 만원 ${appData.annualIncome <= 1000 ? "(안전)" : "(주의)"}`;
 
       const hBox = document.getElementById("holdingsList");
@@ -679,46 +689,47 @@
         </div>
       `).join("");
 
-      const labels = Object.keys(acctMap);
-      const dataVals = Object.values(acctMap);
       const ctx = document.getElementById("allocChart").getContext("2d");
       if (allocChart) allocChart.destroy();
       allocChart = new Chart(ctx, {
         type: "doughnut",
         data: {
-          labels,
-          datasets: [{ data: dataVals, backgroundColor: ["#1e293b","#0284c7","#0d9488","#6366f1","#94a3b8","#f59e0b"] }]
+          labels: Object.keys(acctMap),
+          datasets: [{ data: Object.values(acctMap), backgroundColor: ["#1e293b","#0284c7","#0d9488","#6366f1","#94a3b8","#f59e0b"] }]
         },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
       });
 
-      renderOrderTable();
+      updateDateAlert(doneThisYear);
+      renderHistory();
+      renderAutoOrder(autoTargetKrw, reasonText, doneThisYear);
     }
 
     function simulateMdd(pct) {
       document.getElementById("mddSliderVal").innerText = pct + "%";
       let msg = "";
-      if (pct >= -5) msg = `[초록불] 매수 후 고점 대비 ${pct}% (-5% 이내) → 직투 100% 매도 (목표 비중 초과분 우선 리밸런싱)`;
-      else if (pct >= -10) msg = `[연두불] 매수 후 고점 대비 ${pct}% (-5%~-10%) → 직투 50~100% 매도 (덜 빠진 VFLO·SPYM 위주)`;
-      else msg = `[빨간불] 매수 후 고점 대비 ${pct}% (-10% 초과 하락) → 직투 매도 중단! ISA(SOFR)·CMA 버퍼 인출`;
+      if (pct >= -5) msg = `[초록불] 고점 대비 ${pct}% → 자동 1,800만 원(100%) 매도 (비중 초과분 우선)`;
+      else if (pct >= -10) msg = `[연두불] 고점 대비 ${pct}% → 버퍼 2년 치↑ 시 자동 900만 원(50%), 미만 시 1,800만 원 매도`;
+      else msg = `[빨간불] 고점 대비 ${pct}% → 자동 매도 차단(0주)! ISA(SOFR)·CMA 버퍼 1,800만 원 인출`;
       document.getElementById("simResultText").innerText = msg;
     }
 
     function switchTab(id) {
-      ["dash","holdings","signal","strategy","settings"].forEach(t => {
+      ["dash","signal","history","holdings","strategy","settings"].forEach(t => {
         document.getElementById("pane-" + t).classList.toggle("hidden", t !== id);
         const d = document.getElementById("dtab-" + t);
         if (d) d.className = (t === id) ? "tab-active px-4 py-1.5 rounded-lg text-sm font-medium transition" : "text-slate-300 hover:bg-slate-800 px-4 py-1.5 rounded-lg text-sm font-medium transition";
         const m = document.getElementById("mtab-" + t);
-        if (m) m.className = (t === id) ? "mobile-tab-active flex flex-col items-center px-2 py-1" : "flex flex-col items-center px-2 py-1";
+        if (m) m.className = (t === id) ? "mobile-tab-active flex flex-col items-center px-1.5 py-1" : "flex flex-col items-center px-1.5 py-1";
       });
     }
 
-    updateDateAlert();
-    const savedUrl = localStorage.getItem(STORAGE_URL_KEY);
-    if (savedUrl) {
-      document.getElementById("inpCsvUrl").value = savedUrl;
-      syncFromGoogleSheet();
+    const savedH = localStorage.getItem(KEY_HOLDINGS_URL);
+    const savedT = localStorage.getItem(KEY_HISTORY_URL);
+    if (savedH) document.getElementById("inpHoldingsUrl").value = savedH;
+    if (savedT) document.getElementById("inpHistoryUrl").value = savedT;
+    if (savedH) {
+      syncAll();
     } else {
       renderAll();
     }
