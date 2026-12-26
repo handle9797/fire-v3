@@ -2,1173 +2,347 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>하이브리드 FIRE 버전3 대시보드 (PC·모바일 반응형)</title>
-  <!-- Tailwind CSS -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>하이브리드 FIRE 버전3 대시보드 (V3 - 구글시트 자동연동)</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Chart.js -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <!-- Google Fonts: Inter & Noto Sans KR -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Inter"', '"Noto Sans KR"', 'sans-serif'],
-          },
-          colors: {
-            navy: {
-              800: '#1e293b',
-              900: '#0f172a',
-              950: '#020617',
-            }
-          }
-        }
-      }
-    };
-  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
-    html, body {
-      font-family: 'Inter', 'Noto Sans KR', sans-serif;
-      background-color: #f1f5f9;
-      color: #0f172a;
-      -webkit-tap-highlight-color: transparent;
-      overflow-x: hidden;
-    }
-    .tabular-nums { font-variant-numeric: tabular-nums; }
-    /* Touch-friendly Range Slider */
-    input[type="range"] {
-      -webkit-appearance: none;
-      appearance: none;
-      height: 12px;
-      border-radius: 9999px;
-      background: linear-gradient(90deg, #dc2626 0%, #dc2626 60%, #84cc16 70%, #16a34a 80%, #16a34a 100%);
-      outline: none;
-    }
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: #0f172a;
-      border: 3px solid #ffffff;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.4);
-      cursor: pointer;
-    }
-    input[type="range"]::-moz-range-thumb {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: #0f172a;
-      border: 3px solid #ffffff;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.4);
-      cursor: pointer;
-    }
-    .tab-active-desktop {
-      background-color: #0f172a;
-      color: #ffffff;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
-    }
-    .tab-active-mobile {
-      color: #0f172a;
-      background-color: #f1f5f9;
-    }
-    .fade-in { animation: fadeIn 0.2s ease-out; }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    /* Safe area padding for mobile bottom nav */
-    .pb-safe-nav {
-      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5.5rem);
-    }
-    @media (min-width: 768px) {
-      .pb-safe-nav { padding-bottom: 2.5rem; }
-    }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+    .tab-active { background-color: #1e293b; color: #ffffff; }
+    .mobile-tab-active { color: #0f172a; border-top: 2px solid #0f172a; font-weight: 700; }
   </style>
 </head>
-<body class="min-h-screen antialiased">
+<body class="bg-slate-50 text-slate-800 pb-20 md:pb-8">
 
-  <!-- Hidden file input for JSON restore -->
-  <input type="file" id="json-import-input" accept=".json,application/json" class="hidden" />
-
-  <!-- Top Dark Navy Header (Adapts compactly on Mobile) -->
-  <header class="bg-navy-900 text-white border-b border-slate-800 shadow-lg sticky top-0 z-30 md:static">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 md:py-5">
-      <!-- Title & Meta Row -->
-      <div class="flex items-center justify-between gap-3">
-        <div class="min-w-0">
-          <div class="flex items-center gap-2 mb-0.5 md:mb-1">
-            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] md:text-xs font-bold bg-blue-500/20 text-blue-300 border border-blue-400/30 whitespace-nowrap">
-              FIRE v3.0
-            </span>
-            <span class="text-[11px] md:text-xs text-slate-400 truncate hidden sm:inline">
-              1978년 12월생 · 2028.03(만 50세) 은퇴 · 2033 연금 · 2041 사학연금
-            </span>
-          </div>
-          <h1 class="text-base sm:text-xl md:text-2xl font-bold tracking-tight truncate">
-            하이브리드 FIRE 버전3 대시보드
-          </h1>
-        </div>
-
-        <!-- Right Controls: Compact Badge on Mobile, Buttons on Desktop -->
-        <div class="flex items-center gap-2 shrink-0">
-          <span id="mobile-header-badge" class="md:hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-            <span id="mobile-header-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
-            <span id="mobile-header-label">초록불</span>
-          </span>
-          <div class="hidden md:flex items-center gap-2">
-            <div class="text-xs text-slate-300 bg-navy-800 px-3 py-2 rounded-lg border border-slate-700/80">
-              환율: <strong id="header-fx" class="text-white tabular-nums">1,400</strong> 원/$
-            </div>
-            <button id="btn-export-top" type="button" class="text-xs font-medium bg-blue-600 hover:bg-blue-500 text-white px-3 py-2 rounded-lg transition cursor-pointer">
-              JSON 백업
-            </button>
-            <button id="btn-import-top" type="button" class="text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-lg border border-slate-700 transition cursor-pointer">
-              불러오기
-            </button>
-            <button id="btn-reset-top" type="button" class="text-xs font-medium bg-slate-800 hover:bg-rose-700 text-slate-200 px-3 py-2 rounded-lg border border-slate-700 transition cursor-pointer">
-              초기화
-            </button>
-          </div>
-        </div>
+  <!-- Header -->
+  <header class="bg-slate-900 text-white sticky top-0 z-30 shadow">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div>
+        <h1 class="text-base md:text-xl font-bold tracking-tight">하이브리드 FIRE V3 대시보드 <span class="text-xs font-normal text-emerald-300">구글시트 자동연동</span></h1>
+        <p class="text-[11px] md:text-xs text-slate-300" id="syncStatusText">기본 데이터 표시 중 (구글 시트 CSV URL을 연결하세요)</p>
       </div>
-
-      <!-- KPI Cards: 2x2 Grid on Mobile, 4-Column on Desktop -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 mt-3.5 md:mt-5">
-        <!-- KPI 1 -->
-        <div class="bg-navy-800/90 border border-slate-700/80 rounded-xl md:rounded-2xl p-3 sm:p-4 md:p-5">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] sm:text-xs font-medium text-slate-400">총 운용자산</span>
-            <span class="hidden sm:inline text-[11px] text-blue-300 font-semibold">원화</span>
-          </div>
-          <div class="mt-1 md:mt-2 flex items-baseline gap-0.5 sm:gap-1">
-            <span id="kpi-total-krw" class="text-lg sm:text-2xl md:text-3xl font-extrabold text-white tabular-nums">98,000</span>
-            <span class="text-[11px] sm:text-sm font-medium text-slate-400">만원</span>
-          </div>
-          <p class="mt-0.5 md:mt-1.5 text-[10px] sm:text-xs text-slate-400 truncate">직투·ISA·연금·CMA</p>
-        </div>
-
-        <!-- KPI 2 -->
-        <div class="bg-navy-800/90 border border-slate-700/80 rounded-xl md:rounded-2xl p-3 sm:p-4 md:p-5">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] sm:text-xs font-medium text-slate-400">해외 직투 (USD)</span>
-            <span class="hidden sm:inline text-[11px] text-emerald-300 font-semibold">미국지수</span>
-          </div>
-          <div class="mt-1 md:mt-2 flex items-baseline gap-0.5 sm:gap-1">
-            <span class="text-sm sm:text-xl font-bold text-slate-400">$</span>
-            <span id="kpi-direct-usd" class="text-lg sm:text-2xl md:text-3xl font-extrabold text-white tabular-nums">607,857</span>
-          </div>
-          <p class="mt-0.5 md:mt-1.5 text-[10px] sm:text-xs text-slate-400 truncate">전고점 <span id="kpi-ath-display" class="text-slate-200 font-medium tabular-nums">$607,857</span></p>
-        </div>
-
-        <!-- KPI 3 -->
-        <div class="bg-navy-800/90 border border-slate-700/80 rounded-xl md:rounded-2xl p-3 sm:p-4 md:p-5">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] sm:text-xs font-medium text-slate-400">전고점 대비 (MDD)</span>
-            <span class="hidden sm:inline text-[11px] text-slate-400">$ 기준</span>
-          </div>
-          <div class="mt-1 md:mt-2 flex items-baseline gap-1">
-            <span id="kpi-mdd" class="text-lg sm:text-2xl md:text-3xl font-extrabold text-emerald-400 tabular-nums">0.00%</span>
-          </div>
-          <p id="kpi-mdd-diff" class="mt-0.5 md:mt-1.5 text-[10px] sm:text-xs text-slate-400 truncate">전고점 대비 $0</p>
-        </div>
-
-        <!-- KPI 4 -->
-        <div class="bg-navy-800/90 border border-slate-700/80 rounded-xl md:rounded-2xl p-3 sm:p-4 md:p-5">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] sm:text-xs font-medium text-slate-400">매도 신호등</span>
-            <span class="hidden sm:inline text-[11px] text-slate-400">자가배당</span>
-          </div>
-          <div class="mt-1 md:mt-2 flex items-center gap-2">
-            <span id="kpi-signal-dot" class="inline-block w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-emerald-500 shadow-[0_0_12px_rgba(16,185,129,0.8)] shrink-0"></span>
-            <span id="kpi-signal-badge" class="inline-flex items-center px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-xs sm:text-sm font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 whitespace-nowrap">
-              초록불
-            </span>
-          </div>
-          <p id="kpi-signal-short" class="mt-0.5 md:mt-1.5 text-[10px] sm:text-xs text-slate-300 truncate">주식 매도 O (정상)</p>
-        </div>
-      </div>
-
-      <!-- Dynamic Action Banner -->
-      <div id="signal-banner" class="mt-3 md:mt-4 rounded-xl px-3.5 py-2.5 md:px-4 md:py-3 border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 transition-colors bg-emerald-950/60 border-emerald-500/40 text-emerald-100">
-        <div class="flex items-start sm:items-center gap-2">
-          <span id="banner-icon" class="text-sm md:text-base leading-none mt-0.5 sm:mt-0 shrink-0">🟢</span>
-          <p id="banner-text" class="text-[11px] sm:text-xs md:text-sm font-medium leading-snug">
-            <strong>[초록불 · 전고점 -5% 이내]</strong> 1월 초(6~8일) 생활비 자가배당(1,800만 원) 정상 매도 및 12월 첫째 주 연금저축 이전(1,800만 원)을 실행하세요.
-          </p>
-        </div>
-        <span id="banner-sub" class="text-[10px] md:text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-white/10 whitespace-nowrap self-start sm:self-auto">
-          버퍼 보존 중
-        </span>
+      <div class="flex items-center gap-2">
+        <span id="headerSignalBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">초록불</span>
+        <button onclick="syncFromGoogleSheet()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-3 py-1.5 rounded-lg font-bold">시트 동기화</button>
       </div>
     </div>
+    <!-- Desktop Nav -->
+    <nav class="hidden md:flex max-w-7xl mx-auto px-4 gap-2 pb-2">
+      <button onclick="switchTab('dash')" id="dtab-dash" class="tab-active px-4 py-1.5 rounded-lg text-sm font-medium transition">대시보드</button>
+      <button onclick="switchTab('holdings')" id="dtab-holdings" class="text-slate-300 hover:bg-slate-800 px-4 py-1.5 rounded-lg text-sm font-medium transition">보유 종목·수량 현황</button>
+      <button onclick="switchTab('signal')" id="dtab-signal" class="text-slate-300 hover:bg-slate-800 px-4 py-1.5 rounded-lg text-sm font-medium transition">신호등 & 시뮬레이터</button>
+      <button onclick="switchTab('settings')" id="dtab-settings" class="text-slate-300 hover:bg-slate-800 px-4 py-1.5 rounded-lg text-sm font-medium transition">구글 시트 연동 설정</button>
+    </nav>
   </header>
 
-  <!-- Main Content Container -->
-  <main class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-4 md:pt-6 pb-safe-nav">
+  <main class="max-w-7xl mx-auto px-4 pt-5 space-y-5">
 
-    <!-- Desktop Tab Navigation (Hidden on Mobile) -->
-    <nav class="hidden md:flex bg-white p-1.5 rounded-2xl shadow-sm border border-slate-200 gap-1.5 mb-6" aria-label="데스크톱 탭">
-      <button type="button" data-tab="dashboard" class="tab-btn tab-active-desktop flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer">
-        1. 대시보드
-      </button>
-      <button type="button" data-tab="assets" class="tab-btn text-slate-600 hover:bg-slate-100 flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer">
-        2. 자산 입력 &amp; 리밸런싱
-      </button>
-      <button type="button" data-tab="signals" class="tab-btn text-slate-600 hover:bg-slate-100 flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer">
-        3. 신호등 &amp; 이원화 매도 로그
-      </button>
-      <button type="button" data-tab="roadmap" class="tab-btn text-slate-600 hover:bg-slate-100 flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer">
-        4. 생애 현금흐름 로드맵
-      </button>
-    </nav>
+    <!-- KPI Cards -->
+    <section class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+        <p class="text-xs font-semibold text-slate-500">총 운용자산</p>
+        <p id="kpiTotalKrw" class="text-lg md:text-2xl font-bold text-slate-900 mt-1">-</p>
+      </div>
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+        <p class="text-xs font-semibold text-slate-500">해외 직투 (USD)</p>
+        <p id="kpiDirectUsd" class="text-lg md:text-2xl font-bold text-slate-900 mt-1">-</p>
+      </div>
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+        <p class="text-xs font-semibold text-slate-500">전고점 대비 (MDD)</p>
+        <p id="kpiMdd" class="text-lg md:text-2xl font-bold text-slate-900 mt-1">-</p>
+      </div>
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+        <p class="text-xs font-semibold text-slate-500">매도 신호등 판정</p>
+        <p id="kpiSignal" class="text-lg md:text-2xl font-bold mt-1">-</p>
+      </div>
+    </section>
 
-    <!-- Toast Notification -->
-    <div id="toast" class="fixed bottom-24 md:bottom-6 right-4 md:right-6 z-50 hidden bg-navy-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-xl border border-slate-700">
-      저장되었습니다.
+    <!-- Action Banner -->
+    <div id="actionBanner" class="bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-xl p-3.5 text-sm font-medium">
+      실행 가이드 로딩 중...
     </div>
 
-    <!-- ==================== TAB 1: 대시보드 ==================== -->
-    <section id="tab-dashboard" class="tab-panel fade-in space-y-4 md:space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-6">
-        <!-- Doughnut Chart -->
-        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 flex flex-col">
-          <div class="flex items-center justify-between mb-3 md:mb-4">
-            <div>
-              <h2 class="text-sm sm:text-base font-bold text-slate-900">계좌별 자산 배분</h2>
-              <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">원화 환산 기준 실시간 비중</p>
-            </div>
-            <span class="text-[11px] font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg">4개 계좌</span>
-          </div>
-          <div class="relative h-56 sm:h-64 md:h-72 flex items-center justify-center">
-            <canvas id="donutChart"></canvas>
+    <!-- TAB 1: DASHBOARD -->
+    <section id="pane-dash" class="space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200">
+          <h2 class="text-base font-bold text-slate-900 mb-3">계좌별 자산 배분 (자동 집계)</h2>
+          <div class="h-64 flex justify-center">
+            <canvas id="allocChart"></canvas>
           </div>
         </div>
-
-        <!-- Account Summary -->
-        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
-          <div class="mb-3 md:mb-4">
-            <h2 class="text-sm sm:text-base font-bold text-slate-900">계좌별 비중 · 역할 요약</h2>
-            <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">하이브리드 파이어 전략 핵심 포트폴리오</p>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs sm:text-sm text-left">
-              <thead>
-                <tr class="border-b border-slate-200 text-[11px] uppercase text-slate-500 bg-slate-50">
-                  <th class="py-2.5 px-2.5 sm:px-3 font-semibold rounded-l-lg">계좌명</th>
-                  <th class="py-2.5 px-2.5 sm:px-3 font-semibold text-right">평가액</th>
-                  <th class="py-2.5 px-2.5 sm:px-3 font-semibold text-right">비중</th>
-                  <th class="py-2.5 px-2.5 sm:px-3 font-semibold rounded-r-lg hidden sm:table-cell">핵심 역할</th>
-                </tr>
-              </thead>
-              <tbody id="dashboard-account-tbody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- Operational Health Checks -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-        <!-- Buffer Card -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
-          <div class="flex items-start justify-between gap-3">
-            <div>
-              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200 mb-1.5">
-                하락장 방어막 (골키퍼)
-              </span>
-              <h3 class="text-sm sm:text-base font-bold text-slate-900">버퍼 자산 총액 · 방어 연수</h3>
-              <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">ISA SOFR + CMA (연 1,800만 원 인출 기준)</p>
+        <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-3">
+          <h2 class="text-base font-bold text-slate-900">핵심 지표 요약</h2>
+          <div class="space-y-2 text-sm">
+            <div class="flex justify-between p-3 bg-slate-50 rounded-lg">
+              <span class="text-slate-600">적용 기준 환율 (원/USD)</span>
+              <span id="chkFx" class="font-bold text-slate-900">-</span>
             </div>
-            <div class="text-right shrink-0">
-              <div class="text-xl sm:text-2xl font-extrabold text-slate-900 tabular-nums"><span id="dash-buffer-years">5.0</span>년</div>
-              <div class="text-[11px] text-sky-600 font-semibold">방어 가능</div>
+            <div class="flex justify-between p-3 bg-slate-50 rounded-lg">
+              <span class="text-slate-600">직투 역대 전고점 (USD)</span>
+              <span id="chkPeak" class="font-bold text-slate-900">-</span>
             </div>
-          </div>
-          <div class="mt-3.5 pt-3.5 border-t border-slate-100 grid grid-cols-3 gap-2 sm:gap-3 text-center">
-            <div class="bg-slate-50 rounded-xl p-2.5 sm:p-3">
-              <div class="text-[10px] sm:text-[11px] text-slate-500">ISA SOFR</div>
-              <div id="dash-sofr-krw" class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5 tabular-nums">7,000만</div>
+            <div class="flex justify-between p-3 bg-slate-50 rounded-lg">
+              <span class="text-slate-600">버퍼 자산 (ISA SOFR + CMA)</span>
+              <span id="chkBuffer" class="font-bold text-slate-900">-</span>
             </div>
-            <div class="bg-slate-50 rounded-xl p-2.5 sm:p-3">
-              <div class="text-[10px] sm:text-[11px] text-slate-500">CMA 비상금</div>
-              <div id="dash-cma-krw" class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5 tabular-nums">2,000만</div>
-            </div>
-            <div class="bg-sky-50 rounded-xl p-2.5 sm:p-3 border border-sky-100">
-              <div class="text-[10px] sm:text-[11px] text-sky-700 font-medium">버퍼 합계</div>
-              <div id="dash-buffer-total" class="text-xs sm:text-sm font-extrabold text-sky-900 mt-0.5 tabular-nums">9,000만</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Financial Income Card -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 mb-1.5">
-                건강보험료 0원 방어
-              </span>
-              <h3 class="text-sm sm:text-base font-bold text-slate-900">연간 금융소득 (배당+이자)</h3>
-              <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">건보료 부과 기준: 연 1,000만 원 초과</p>
-            </div>
-            <span id="dash-income-badge" class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 whitespace-nowrap shrink-0">
-              안전 (0원)
-            </span>
-          </div>
-          <div class="mt-3.5 pt-3.5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-            <div class="flex items-center gap-2">
-              <label for="dash-income-input" class="text-xs font-semibold text-slate-600 whitespace-nowrap">연간(만원):</label>
-              <input id="dash-income-input" type="number" min="0" step="10" class="w-28 min-h-[44px] sm:min-h-0 px-3 py-2 sm:py-1.5 text-sm font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 tabular-nums" />
-            </div>
-            <div class="text-xs text-slate-600">
-              방어선 여유액: <strong id="dash-income-margin" class="text-emerald-700 tabular-nums">+178만 원</strong>
-            </div>
-          </div>
-          <div class="mt-3">
-            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-              <div id="dash-income-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 82.2%"></div>
-            </div>
-            <div class="flex justify-between text-[11px] text-slate-400 mt-1">
-              <span>0원</span>
-              <span id="dash-income-pct" class="font-semibold text-slate-600">82.2% 사용</span>
-              <span>한도 1,000만</span>
+            <div class="flex justify-between p-3 bg-slate-50 rounded-lg">
+              <span class="text-slate-600">연간 금융소득 (건보료 1,000만 기준)</span>
+              <span id="chkIncome" class="font-bold text-slate-900">-</span>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== TAB 2: 자산 입력 & 리밸런싱 ==================== -->
-    <section id="tab-assets" class="tab-panel hidden fade-in space-y-4 md:space-y-6">
-      <!-- Sync / Backup Toolbar & Global Settings -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
-          <div>
-            <h2 class="text-sm sm:text-base font-bold text-slate-900">기본 변수 · 기기 간 동기화</h2>
-            <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">수정 시 자동 저장되며, JSON 백업으로 PC와 스마트폰 간 데이터를 옮길 수 있습니다.</p>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button id="btn-export-assets" type="button" class="flex-1 sm:flex-none min-h-[44px] sm:min-h-0 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-500 px-3.5 py-2 rounded-xl transition cursor-pointer">
-              백업 (JSON 저장)
-            </button>
-            <button id="btn-import-assets" type="button" class="flex-1 sm:flex-none min-h-[44px] sm:min-h-0 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 px-3.5 py-2 rounded-xl border border-slate-300 transition cursor-pointer">
-              불러오기
-            </button>
-            <button id="btn-reset-assets" type="button" class="flex-1 sm:flex-none min-h-[44px] sm:min-h-0 text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 px-3.5 py-2 rounded-xl border border-rose-200 transition cursor-pointer">
-              초기화
-            </button>
-          </div>
+    <!-- TAB 2: HOLDINGS (Dynamic from Google Sheet) -->
+    <section id="pane-holdings" class="hidden space-y-4">
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200">
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+          <h2 class="text-base font-bold text-slate-900">전체 보유 종목 현황 (구글 시트 실시간 반영)</h2>
+          <span class="text-xs text-slate-500">종목 추가·삭제·수량 변경은 구글 시트에서 수정 후 [시트 동기화] 클릭</span>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-          <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3">
-            <label for="input-fx" class="block text-xs font-semibold text-amber-900 mb-1">기준 환율 (원 / USD)</label>
-            <input id="input-fx" type="number" min="500" max="3000" step="10" class="w-full min-h-[44px] px-3 py-2 text-base font-bold text-slate-900 bg-white border border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 tabular-nums" />
-          </div>
-          <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3">
-            <label for="input-ath" class="block text-xs font-semibold text-amber-900 mb-1">직투 역대 전고점 (USD)</label>
-            <input id="input-ath" type="number" min="0" step="100" class="w-full min-h-[44px] px-3 py-2 text-base font-bold text-slate-900 bg-white border border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 tabular-nums" />
-          </div>
-          <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3">
-            <label for="input-income" class="block text-xs font-semibold text-amber-900 mb-1">연간 금융소득 (만원)</label>
-            <input id="input-income" type="number" min="0" step="10" class="w-full min-h-[44px] px-3 py-2 text-base font-bold text-slate-900 bg-white border border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 tabular-nums" />
-          </div>
-        </div>
-      </div>
-
-      <!-- Asset Input: Table on Desktop, Stacked Cards on Mobile -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
-        <div class="mb-4">
-          <h2 class="text-sm sm:text-base font-bold text-slate-900">계좌별 · 종목별 평가액 및 리밸런싱</h2>
-          <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">노란색 입력란만 수정하세요. <strong>+</strong>는 초과(매도 우선), <strong>-</strong>는 부족(유지/매수)입니다.</p>
-        </div>
-
-        <!-- Desktop Table -->
-        <div class="hidden md:block overflow-x-auto">
-          <table class="w-full text-sm text-left">
-            <thead>
-              <tr class="border-b border-slate-200 text-xs text-slate-500 bg-slate-50">
-                <th class="py-3 px-3 font-semibold rounded-l-lg">계좌</th>
-                <th class="py-3 px-3 font-semibold">종목명</th>
-                <th class="py-3 px-3 font-semibold text-right">목표</th>
-                <th class="py-3 px-3 font-semibold text-right">평가액 입력</th>
-                <th class="py-3 px-3 font-semibold text-right">원화 환산</th>
-                <th class="py-3 px-3 font-semibold text-right">현재 비중</th>
-                <th class="py-3 px-3 font-semibold text-right rounded-r-lg">과부족</th>
-              </tr>
-            </thead>
-            <tbody id="assets-tbody-desktop" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-
-        <!-- Mobile Stacked Cards -->
-        <div id="assets-cards-mobile" class="md:hidden space-y-3"></div>
+        <div id="holdingsList" class="space-y-2.5"></div>
       </div>
     </section>
 
-    <!-- ==================== TAB 3: 신호등 & 이원화 매도 로그 ==================== -->
-    <section id="tab-signals" class="tab-panel hidden fade-in space-y-4 md:space-y-6">
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
-        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 mb-4">
-          <div>
-            <h2 class="text-sm sm:text-base font-bold text-slate-900">직투 MDD 신호등 규칙 · 시뮬레이터</h2>
-            <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">슬라이더를 움직여 하락률별 대응 지침과 예상 직투 금액을 확인하세요.</p>
-          </div>
-          <span class="text-[11px] font-medium text-slate-500">기준: 해외 직투 달러 총액 전고점 대비</span>
+    <!-- TAB 3: SIGNAL SIMULATOR -->
+    <section id="pane-signal" class="hidden space-y-5">
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-3">
+        <h2 class="text-base font-bold text-slate-900">하락장(MDD) 시뮬레이션 슬라이더</h2>
+        <div class="flex items-center gap-4">
+          <input id="mddSlider" type="range" min="-40" max="5" step="1" value="0" oninput="simulateMdd(this.value)" class="w-full accent-slate-900" />
+          <span id="mddSliderVal" class="text-sm font-bold w-16 text-right">0%</span>
         </div>
-
-        <!-- 3 Signal Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-5">
-          <div class="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3.5">
-            <div class="font-bold text-emerald-800 text-xs sm:text-sm mb-1">🟢 초록불 (0% ~ -5%)</div>
-            <p class="text-[11px] sm:text-xs text-emerald-900 leading-relaxed">
-              1월 초 생활비(1,800만) 정상 매도 및 12월 연금저축 이전(1,800만) 실행.
-            </p>
-          </div>
-          <div class="rounded-xl border border-lime-300 bg-lime-50/70 p-3.5">
-            <div class="font-bold text-lime-800 text-xs sm:text-sm mb-1">🟡 연두불 (-5% ~ -10%)</div>
-            <p class="text-[11px] sm:text-xs text-lime-900 leading-relaxed">
-              덜 빠지거나 목표 초과한 종목(VFLO·SPYM 등) 위주로 선별 매도.
-            </p>
-          </div>
-          <div class="rounded-xl border border-rose-200 bg-rose-50/70 p-3.5">
-            <div class="font-bold text-rose-800 text-xs sm:text-sm mb-1">🔴 빨간불 (-10% 초과)</div>
-            <p class="text-[11px] sm:text-xs text-rose-900 leading-relaxed">
-              <strong>주식 매도 전면 중단.</strong> ISA(SOFR)·CMA 버퍼 100% 인출, 연금이전 보류.
-            </p>
-          </div>
-        </div>
-
-        <!-- Interactive Slider (-40% to +10%) -->
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-5">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <label for="mdd-slider" class="text-xs sm:text-sm font-bold text-slate-800">전고점 대비 등락률 시뮬레이션</label>
-            <div class="flex items-center gap-2">
-              <span id="sim-mdd-value" class="text-lg font-extrabold text-slate-900 tabular-nums">0.0%</span>
-              <span id="sim-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">초록불</span>
-            </div>
-          </div>
-          <input id="mdd-slider" type="range" min="-40" max="10" step="0.5" value="0" class="w-full cursor-pointer" />
-          <div class="flex justify-between text-[10px] sm:text-[11px] text-slate-500 mt-1.5 tabular-nums">
-            <span>-40%</span>
-            <span>-10% (빨간불)</span>
-            <span>-5% (연두불)</span>
-            <span>0%</span>
-            <span>+10%</span>
-          </div>
-          <div class="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white border border-slate-200 rounded-lg p-3">
-            <p id="sim-guide" class="text-xs sm:text-sm font-medium text-emerald-800">
-              직투 주식 매도 O — 1월 초 생활비 1,800만 원 정상 인출 및 12월 연금저축 이전을 실행합니다.
-            </p>
-            <div class="text-xs text-slate-500 shrink-0">
-              예상 직투: <strong id="sim-usd-value" class="text-slate-900 tabular-nums">$607,857</strong>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Dual-timing Log -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
-        <div class="mb-4">
-          <h2 class="text-sm sm:text-base font-bold text-slate-900">2026~2033년 이원화 매도 체크리스트</h2>
-          <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">
-            연금저축 이전(<strong>12월 첫째 주</strong>) / 생활비 자가배당(<strong>1월 초 6~8일</strong>, 산타 랠리 + 양도세 16개월 이연 + 250만 공제 분할).
-          </p>
-        </div>
-
-        <!-- Desktop Table -->
-        <div class="hidden md:block overflow-x-auto">
-          <table class="w-full text-sm text-left">
-            <thead>
-              <tr class="border-b border-slate-200 text-xs text-slate-500 bg-slate-50">
-                <th class="py-3 px-3 font-semibold rounded-l-lg">연도</th>
-                <th class="py-3 px-3 font-semibold">실행 시기</th>
-                <th class="py-3 px-3 font-semibold">구분 / 내용</th>
-                <th class="py-3 px-3 font-semibold text-right">목표 금액</th>
-                <th class="py-3 px-3 font-semibold">신호등</th>
-                <th class="py-3 px-3 font-semibold rounded-r-lg">실행 여부</th>
-              </tr>
-            </thead>
-            <tbody id="logs-tbody-desktop" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-
-        <!-- Mobile Cards -->
-        <div id="logs-cards-mobile" class="md:hidden space-y-2.5"></div>
+        <p id="simResultText" class="text-sm font-medium text-slate-700 bg-slate-50 p-3 rounded-lg">슬라이더를 움직여 전고점 대비 하락률에 따른 실행 가이드를 테스트해 보세요.</p>
       </div>
     </section>
 
-    <!-- ==================== TAB 4: 생애 현금흐름 로드맵 ==================== -->
-    <section id="tab-roadmap" class="tab-panel hidden fade-in space-y-4 md:space-y-6">
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
-        <div class="mb-3 md:mb-4">
-          <h2 class="text-sm sm:text-base font-bold text-slate-900">2028~2043년 연도별 현금흐름 원천</h2>
-          <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">
-            만 50세(2028) 퇴직 → 만 55세(2033) 연금 개시 → 만 63세(2041) 사학연금 합류 (단위: 만원/년)
-          </p>
+    <!-- TAB 4: GOOGLE SHEET SETTINGS -->
+    <section id="pane-settings" class="hidden space-y-5">
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-4">
+        <h2 class="text-base font-bold text-slate-900">구글 시트 CSV 실시간 연동 설정</h2>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          구글 시트에서 <strong>[파일] → [공유] → [웹에 게시] → 시트: '연동데이터', 형식: '쉼표로 구분된 값(.csv)'</strong>으로 게시한 주소를 아래 칸에 붙여넣고 저장하세요.
+          한 번 저장하면 접속할 때마다 자동으로 최신 수량과 환율을 불러옵니다.
+        </p>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">구글 시트 CSV 웹 게시 주소 (URL)</label>
+          <input id="inpCsvUrl" type="url" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv"
+            class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm bg-amber-50" />
         </div>
-        <div class="relative h-72 sm:h-80 md:h-96">
-          <canvas id="roadmapChart"></canvas>
-        </div>
-      </div>
-
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
-        <div class="mb-3 md:mb-4">
-          <h2 class="text-sm sm:text-base font-bold text-slate-900">연도별 현금흐름 상세 내역 (단위: 만원)</h2>
-          <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">모바일에서는 표를 좌우로 스크롤해서 확인하세요.</p>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-xs sm:text-sm text-left min-w-[600px]">
-            <thead>
-              <tr class="border-b border-slate-200 text-[11px] sm:text-xs text-slate-500 bg-slate-50">
-                <th class="py-2.5 px-3 font-semibold rounded-l-lg">연도 (나이)</th>
-                <th class="py-2.5 px-3 font-semibold">단계</th>
-                <th class="py-2.5 px-3 font-semibold text-right">배당·이자</th>
-                <th class="py-2.5 px-3 font-semibold text-right">자가배당</th>
-                <th class="py-2.5 px-3 font-semibold text-right">연금저축</th>
-                <th class="py-2.5 px-3 font-semibold text-right">사학연금</th>
-                <th class="py-2.5 px-3 font-semibold text-right">연간 합계</th>
-                <th class="py-2.5 px-3 font-semibold text-right rounded-r-lg">월 평균</th>
-              </tr>
-            </thead>
-            <tbody id="roadmap-tbody" class="divide-y divide-slate-100"></tbody>
-          </table>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="saveCsvUrlAndSync()" class="bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold px-5 py-2.5 rounded-lg">주소 저장 & 즉시 동기화</button>
+          <button onclick="clearCsvUrl()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-medium px-4 py-2.5 rounded-lg">연결 초기화</button>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Mobile Sticky Bottom Navigation Bar (4 Tabs, Thumb-Friendly) -->
-  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_16px_rgba(15,23,42,0.08)]" style="padding-bottom: env(safe-area-inset-bottom, 0px);" aria-label="모바일 하단 내비게이션">
-    <div class="grid grid-cols-4 gap-1 px-2 py-1.5">
-      <button type="button" data-tab="dashboard" class="mobile-tab-btn tab-active-mobile flex flex-col items-center justify-center min-h-[52px] rounded-xl text-[11px] font-bold transition">
-        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
-        <span>대시보드</span>
-      </button>
-      <button type="button" data-tab="assets" class="mobile-tab-btn text-slate-500 flex flex-col items-center justify-center min-h-[52px] rounded-xl text-[11px] font-semibold transition">
-        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-        <span>자산입력</span>
-      </button>
-      <button type="button" data-tab="signals" class="mobile-tab-btn text-slate-500 flex flex-col items-center justify-center min-h-[52px] rounded-xl text-[11px] font-semibold transition">
-        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-        <span>신호등</span>
-      </button>
-      <button type="button" data-tab="roadmap" class="mobile-tab-btn text-slate-500 flex flex-col items-center justify-center min-h-[52px] rounded-xl text-[11px] font-semibold transition">
-        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-        <span>로드맵</span>
-      </button>
-    </div>
+  <!-- Mobile Bottom Nav -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 flex justify-around py-2 z-30 text-[11px] text-slate-500">
+    <button onclick="switchTab('dash')" id="mtab-dash" class="mobile-tab-active flex flex-col items-center px-3 py-1">대시보드</button>
+    <button onclick="switchTab('holdings')" id="mtab-holdings" class="flex flex-col items-center px-3 py-1">종목현황</button>
+    <button onclick="switchTab('signal')" id="mtab-signal" class="flex flex-col items-center px-3 py-1">신호등</button>
+    <button onclick="switchTab('settings')" id="mtab-settings" class="flex flex-col items-center px-3 py-1">시트연동</button>
   </nav>
 
-  <footer class="hidden md:block max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8 text-center text-xs text-slate-400">
-    하이브리드 FIRE 버전3 대시보드 · 모든 데이터는 브라우저(localStorage)에 자동 저장됩니다.
-  </footer>
-
   <script>
-    const STORAGE_KEY = 'hybrid_fire_v3_responsive_state_v1';
-
-    const DEFAULT_STATE = {
+    const DEFAULT_DATA = {
       fx: 1400,
-      athUsd: 607857,
-      annualIncomeMan: 822,
-      assets: [
-        { id: 'spym', account: '해외 직투', name: 'SPYM (S&P 500)', currency: 'USD', value: 303929, targetPct: 50, isBuffer: false },
-        { id: 'qqqm', account: '해외 직투', name: 'QQQM (나스닥 100)', currency: 'USD', value: 212750, targetPct: 35, isBuffer: false },
-        { id: 'vflo', account: '해외 직투', name: 'VFLO (가치주)', currency: 'USD', value: 91178, targetPct: 15, isBuffer: false },
-        { id: 'sofr', account: '중개형 ISA', name: 'KODEX 미국달러SOFR금리액티브', currency: 'KRW', value: 7000, targetPct: 70, isBuffer: true },
-        { id: 'covered', account: '중개형 ISA', name: 'KODEX 미국배당커버드콜액티브', currency: 'KRW', value: 3000, targetPct: 30, isBuffer: false },
-        { id: 'tiger_div', account: '연금저축+IRP', name: 'TIGER 미국배당다우존스', currency: 'KRW', value: 630, targetPct: 70, isBuffer: false },
-        { id: 'kodex_div', account: '연금저축+IRP', name: 'KODEX 미국배당다우존스타겟커버드콜', currency: 'KRW', value: 270, targetPct: 30, isBuffer: false },
-        { id: 'cma', account: 'CMA 비상금', name: '발행어음 / RP', currency: 'KRW', value: 2000, targetPct: 100, isBuffer: true },
-      ],
-      logs: [
-        { id: 'l2026_12', year: '2026년', timing: '12월 첫째 주', type: '연금저축 이전 (세액공제)', amount: 900, signal: '초록불', status: '대기' },
-        { id: 'l2027_01', year: '2027년', timing: '1월 초 (6~8일)', type: '생활비 자가배당 (예행연습)', amount: 0, signal: '초록불', status: '대기' },
-        { id: 'l2028_12', year: '2028년', timing: '12월 첫째 주', type: '연금저축 이전', amount: 1800, signal: '초록불', status: '대기' },
-        { id: 'l2029_01', year: '2029년', timing: '1월 초 (6~8일)', type: '생활비 자가배당 (16개월 이연)', amount: 1800, signal: '초록불', status: '대기' },
-        { id: 'l2029_12', year: '2029년', timing: '12월 첫째 주', type: '연금저축 이전', amount: 1800, signal: '초록불', status: '대기' },
-        { id: 'l2030_01', year: '2030년', timing: '1월 초 (6~8일)', type: '생활비 자가배당 (16개월 이연)', amount: 1800, signal: '초록불', status: '대기' },
-        { id: 'l2030_12', year: '2030년', timing: '12월 첫째 주', type: '연금저축 이전', amount: 1800, signal: '초록불', status: '대기' },
-        { id: 'l2031_01', year: '2031년', timing: '1월 초 (6~8일)', type: '생활비 자가배당 (16개월 이연)', amount: 1800, signal: '초록불', status: '대기' },
-        { id: 'l2031_12', year: '2031년', timing: '12월 첫째 주', type: '연금저축 이전', amount: 1800, signal: '초록불', status: '대기' },
-        { id: 'l2032_01', year: '2032년', timing: '1월 초 (6~8일)', type: '생활비 자가배당 (16개월 이연)', amount: 1800, signal: '초록불', status: '대기' },
-        { id: 'l2032_12', year: '2032년', timing: '12월 첫째 주', type: '연금저축 이전', amount: 1800, signal: '초록불', status: '대기' },
-        { id: 'l2033_01', year: '2033년', timing: '1월 초 (6~8일)', type: '생활비 자가배당 (연금 개시 전)', amount: 1800, signal: '초록불', status: '대기' },
-        { id: 'l2033_12', year: '2033년', timing: '12월 첫째 주', type: '연금저축 이전 (마지막 회차)', amount: 1800, signal: '초록불', status: '대기' },
+      peakUsd: 607857,
+      annualIncome: 822,
+      holdings: [
+        { acct: "해외 직투", name: "SPDR Portfolio S&P 500 ETF", ticker: "SPYM", curr: "USD", qty: 0, price: 0, krw: 0, tgt: 50 },
+        { acct: "해외 직투", name: "Invesco NASDAQ 100 ETF", ticker: "QQQM", curr: "USD", qty: 0, price: 0, krw: 0, tgt: 35 },
+        { acct: "해외 직투", name: "VictoryShares Free Cash Flow ETF", ticker: "VFLO", curr: "USD", qty: 0, price: 0, krw: 0, tgt: 15 },
+        { acct: "중개형 ISA", name: "KODEX 미국달러SOFR금리액티브", ticker: "455030", curr: "KRW", qty: 1, price: 7000, krw: 7000, tgt: 70 },
+        { acct: "중개형 ISA", name: "KODEX 미국배당커버드콜액티브", ticker: "441640", curr: "KRW", qty: 1, price: 3000, krw: 3000, tgt: 30 },
+        { acct: "IRP", name: "TIGER 머니마켓액티브 (안전자산)", ticker: "472170", curr: "KRW", qty: 1, price: 92.11, krw: 92.11, tgt: 30 },
+        { acct: "IRP", name: "TIGER 미국S&P500 (위험자산)", ticker: "360750", curr: "KRW", qty: 1, price: 208.25, krw: 208.25, tgt: 70 },
+        { acct: "연금저축(세액)", name: "TIGER 미국나스닥100", ticker: "133690", curr: "KRW", qty: 1, price: 164.77, krw: 164.77, tgt: 30 },
+        { acct: "연금저축(세액)", name: "TIGER 미국S&P500", ticker: "360750", curr: "KRW", qty: 1, price: 416.50, krw: 416.50, tgt: 70 },
+        { acct: "CMA 비상금", name: "발행어음 / RP", ticker: "CMA", curr: "KRW", qty: 1, price: 2000, krw: 2000, tgt: 100 }
       ]
     };
 
-    const ROADMAP_DATA = Array.from({ length: 16 }, (_, idx) => {
-      const year = 2028 + idx;
-      const age = 50 + idx;
-      const stage = year < 2033 ? '1단계(자가배당)' : (year < 2041 ? '2단계(연금개시)' : (year < 2043 ? '3단계(사학연금)' : '4단계(완성)'));
-      const divInterest = 822;
-      const pension = year >= 2033 ? 1200 : 0;
-      const teachersPension = year >= 2041 ? 2400 : 0;
-      const selfDiv = year < 2033 ? 1800 : (year < 2041 ? 600 : 0);
-      const total = divInterest + selfDiv + pension + teachersPension;
-      return { year, age, stage, divInterest, selfDiv, pension, teachersPension, total, monthly: Math.round(total / 12) };
-    });
+    let appData = DEFAULT_DATA;
+    let allocChart = null;
+    const STORAGE_URL_KEY = "fire_v3_sheet_csv_url";
 
-    let state = loadState();
-    let donutChart = null;
-    let roadmapChart = null;
+    function fmtNum(n) { return Math.round(n || 0).toLocaleString("ko-KR"); }
+    function parseCleanNum(s) { return parseFloat(String(s || "0").replace(/[^0-9.-]/g, "")) || 0; }
 
-    function loadState() {
+    function parseCSV(text) {
+      const lines = text.trim().split(/\r?\n/);
+      const result = [];
+      for (let i = 1; i < lines.length; i++) {
+        // Basic CSV splitter handling quoted commas
+        const row = lines[i].match(/(".*?"|[^",]+)(?=\s*,|\s*$)/g);
+        if (!row || row.length < 7) continue;
+        result.push(row.map(c => c.replace(/^"|"$/g, "").trim()));
+      }
+      return result;
+    }
+
+    async function syncFromGoogleSheet() {
+      const url = localStorage.getItem(STORAGE_URL_KEY) || document.getElementById("inpCsvUrl").value.trim();
+      if (!url) {
+        document.getElementById("syncStatusText").innerText = "시트연동 탭에서 구글 시트 CSV 주소를 입력해 주세요.";
+        switchTab("settings");
+        return;
+      }
+      document.getElementById("syncStatusText").innerText = "구글 시트 동기화 중...";
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(DEFAULT_STATE);
-        const parsed = JSON.parse(raw);
-        if (!parsed.assets || !parsed.logs) return structuredClone(DEFAULT_STATE);
-        return parsed;
-      } catch {
-        return structuredClone(DEFAULT_STATE);
+        const res = await fetch(url + (url.includes("?") ? "&" : "?") + "t=" + Date.now());
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const csvText = await res.text();
+        const rows = parseCSV(csvText);
+        let fx = 1400, peakUsd = 607857, annualIncome = 822;
+        const holdings = [];
+
+        rows.forEach(r => {
+          const [acct, name, ticker, curr, qty, price, krw, tgt] = r;
+          if (acct === "META") {
+            if (ticker === "USDKRW") fx = parseCleanNum(price) || 1400;
+            else if (ticker === "PEAK_USD") peakUsd = parseCleanNum(price) || 0;
+            else if (ticker === "FIN_INC") annualIncome = parseCleanNum(price) || 0;
+          } else if (acct && name) {
+            holdings.push({
+              acct, name, ticker, curr,
+              qty: parseCleanNum(qty),
+              price: parseCleanNum(price),
+              krw: parseCleanNum(krw),
+              tgt: parseCleanNum(tgt)
+            });
+          }
+        });
+
+        appData = { fx, peakUsd, annualIncome, holdings };
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
+        document.getElementById("syncStatusText").innerText = `동기화 완료 (${timeStr}) | 총 ${holdings.length}개 종목 연동됨`;
+        renderAll();
+      } catch (err) {
+        document.getElementById("syncStatusText").innerText = "동기화 실패: CSV 웹 게시 주소가 정확한지 확인해 주세요.";
+        alert("구글 시트를 불러오지 못했습니다. [파일] → [공유] → [웹에 게시]에서 '쉼표로 구분된 값(.csv)' 주소인지 확인해 주세요.");
       }
     }
 
-    function saveState(showMsg = false) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        if (showMsg) showToast('저장되었습니다.');
-      } catch (e) { console.error(e); }
+    function saveCsvUrlAndSync() {
+      const url = document.getElementById("inpCsvUrl").value.trim();
+      if (!url) { alert("CSV 주소를 입력해 주세요."); return; }
+      localStorage.setItem(STORAGE_URL_KEY, url);
+      syncFromGoogleSheet();
     }
 
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 1800);
-    }
-
-    function fmt(num, digits = 0) {
-      return Number(num || 0).toLocaleString('ko-KR', {
-        minimumFractionDigits: digits,
-        maximumFractionDigits: digits
-      });
-    }
-
-    function getSignalInfo(mddPct) {
-      if (mddPct >= -5) {
-        return {
-          label: '초록불',
-          icon: '🟢',
-          short: '주식 매도 O (정상)',
-          badgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
-          dotClass: 'bg-emerald-500 shadow-[0_0_12px_rgba(16,185,129,0.8)]',
-          mobileDot: 'bg-emerald-400',
-          mddClass: 'text-emerald-400',
-          bannerClass: 'bg-emerald-950/60 border-emerald-500/40 text-emerald-100',
-          bannerText: '<strong>[초록불 · -5% 이내]</strong> 1월 초 생활비(1,800만) 정상 매도 및 12월 연금저축 이전(1,800만)을 실행하세요.',
-          bannerSub: '버퍼 보존 중',
-          simBadgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200',
-          simText: '직투 주식 매도 O — 1월 초 생활비 1,800만 원 정상 인출 및 12월 연금저축 이전을 실행합니다.',
-          simTextClass: 'text-emerald-800'
-        };
-      }
-      if (mddPct >= -10) {
-        return {
-          label: '연두불',
-          icon: '🟡',
-          short: '주식 매도 O (선별)',
-          badgeClass: 'bg-lime-500/20 text-lime-300 border-lime-500/40',
-          dotClass: 'bg-lime-400 shadow-[0_0_12px_rgba(163,230,53,0.8)]',
-          mobileDot: 'bg-lime-400',
-          mddClass: 'text-lime-400',
-          bannerClass: 'bg-lime-950/60 border-lime-500/40 text-lime-100',
-          bannerText: '<strong>[연두불 · -5% ~ -10%]</strong> 덜 빠지거나 목표 초과한 종목(VFLO·SPYM) 위주로 생활비를 선별 매도하세요.',
-          bannerSub: '선별 리밸런싱',
-          simBadgeClass: 'bg-lime-100 text-lime-800 border-lime-300',
-          simText: '직투 주식 매도 O — 덜 빠진 종목 중심으로 1,800만 원을 선별 매도합니다.',
-          simTextClass: 'text-lime-800'
-        };
-      }
-      return {
-        label: '빨간불',
-        icon: '🔴',
-        short: '매도 중단 (버퍼 사용)',
-        badgeClass: 'bg-rose-500/20 text-rose-300 border-rose-500/40',
-        dotClass: 'bg-rose-500 shadow-[0_0_12px_rgba(244,63,94,0.8)]',
-        mobileDot: 'bg-rose-400',
-        mddClass: 'text-rose-400',
-        bannerClass: 'bg-rose-950/70 border-rose-500/50 text-rose-100',
-        bannerText: '<strong>[빨간불 · -10% 초과]</strong> 직투 주식 1주도 매도 금지! ISA(SOFR)·CMA 버퍼에서 인출하고 연금이전은 보류하세요.',
-        bannerSub: '버퍼 방어 발동',
-        simBadgeClass: 'bg-rose-100 text-rose-800 border-rose-200',
-        simText: '직투 주식 매도 X — 매도를 전면 중단하고 ISA(SOFR)·CMA 버퍼에서 1,800만 원을 인출합니다.',
-        simTextClass: 'text-rose-800'
-      };
-    }
-
-    function calculateMetrics() {
-      const fx = Number(state.fx) || 1400;
-      const directUsd = state.assets.filter(a => a.currency === 'USD').reduce((s, a) => s + (Number(a.value) || 0), 0);
-      const accountTotals = { '해외 직투': 0, '중개형 ISA': 0, '연금저축+IRP': 0, 'CMA 비상금': 0 };
-
-      const computedAssets = state.assets.map(a => {
-        const val = Number(a.value) || 0;
-        const krwMan = a.currency === 'USD' ? Math.round((val * fx) / 10000) : val;
-        accountTotals[a.account] = (accountTotals[a.account] || 0) + krwMan;
-        return { ...a, krwMan };
-      });
-
-      const totalKrwMan = Object.values(accountTotals).reduce((s, v) => s + v, 0);
-      const sofrKrw = Number(state.assets.find(a => a.id === 'sofr')?.value || 0);
-      const cmaKrw = Number(state.assets.find(a => a.id === 'cma')?.value || 0);
-      const bufferTotal = sofrKrw + cmaKrw;
-      const bufferYears = bufferTotal / 1800;
-      const ath = Number(state.athUsd) || directUsd || 1;
-      const mddPct = ((directUsd - ath) / ath) * 100;
-
-      return { fx, directUsd, accountTotals, totalKrwMan, sofrKrw, cmaKrw, bufferTotal, bufferYears, ath, mddPct, computedAssets };
+    function clearCsvUrl() {
+      localStorage.removeItem(STORAGE_URL_KEY);
+      document.getElementById("inpCsvUrl").value = "";
+      appData = DEFAULT_DATA;
+      document.getElementById("syncStatusText").innerText = "연결 초기화됨 (기본 데이터 표시 중)";
+      renderAll();
     }
 
     function renderAll() {
-      const m = calculateMetrics();
-      const sig = getSignalInfo(m.mddPct);
+      let totalKrw = 0, directUsd = 0, bufferKrw = 0;
+      const acctMap = {};
 
-      // Header & KPIs
-      document.getElementById('header-fx').textContent = fmt(m.fx);
-      document.getElementById('kpi-total-krw').textContent = fmt(m.totalKrwMan);
-      document.getElementById('kpi-direct-usd').textContent = fmt(m.directUsd);
-      document.getElementById('kpi-ath-display').textContent = '$' + fmt(m.ath);
+      appData.holdings.forEach(h => {
+        const valKrw = h.krw > 0 ? h.krw : (h.curr === "USD" ? (h.qty * h.price * appData.fx / 10000) : (h.qty * h.price));
+        if (h.curr === "USD") directUsd += (h.qty * h.price);
+        totalKrw += valKrw;
+        acctMap[h.acct] = (acctMap[h.acct] || 0) + valKrw;
+        if (h.ticker === "455030" || h.acct.includes("CMA")) bufferKrw += valKrw;
+      });
 
-      const mddEl = document.getElementById('kpi-mdd');
-      mddEl.textContent = (m.mddPct > 0 ? '+' : '') + m.mddPct.toFixed(2) + '%';
-      mddEl.className = `text-lg sm:text-2xl md:text-3xl font-extrabold tabular-nums ${sig.mddClass}`;
+      const mdd = appData.peakUsd > 0 ? (directUsd - appData.peakUsd) / appData.peakUsd * 100 : 0;
 
-      const diffUsd = m.directUsd - m.ath;
-      document.getElementById('kpi-mdd-diff').textContent = `전고점 대비 ${diffUsd >= 0 ? '+' : '-'}$${fmt(Math.abs(diffUsd))}`;
+      document.getElementById("kpiTotalKrw").innerText = fmtNum(totalKrw) + " 만원";
+      document.getElementById("kpiDirectUsd").innerText = "$" + fmtNum(directUsd);
+      document.getElementById("kpiMdd").innerText = directUsd > 0 ? (mdd.toFixed(1) + "%") : "0.0% (매수전)";
 
-      document.getElementById('kpi-signal-dot').className = `inline-block w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full shrink-0 ${sig.dotClass}`;
-      const badgeEl = document.getElementById('kpi-signal-badge');
-      badgeEl.textContent = sig.label;
-      badgeEl.className = `inline-flex items-center px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-xs sm:text-sm font-bold border whitespace-nowrap ${sig.badgeClass}`;
-      document.getElementById('kpi-signal-short').textContent = sig.short;
-
-      // Mobile Top Badge
-      const mobBadge = document.getElementById('mobile-header-badge');
-      mobBadge.className = `md:hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-bold border ${sig.badgeClass}`;
-      document.getElementById('mobile-header-dot').className = `w-2 h-2 rounded-full ${sig.mobileDot}`;
-      document.getElementById('mobile-header-label').textContent = sig.label;
-
-      // Banner
-      const bannerEl = document.getElementById('signal-banner');
-      bannerEl.className = `mt-3 md:mt-4 rounded-xl px-3.5 py-2.5 md:px-4 md:py-3 border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 transition-colors ${sig.bannerClass}`;
-      document.getElementById('banner-icon').textContent = sig.icon;
-      document.getElementById('banner-text').innerHTML = sig.bannerText;
-      document.getElementById('banner-sub').textContent = sig.bannerSub;
-
-      // Tab 1: Account Summary
-      const roleMap = {
-        '해외 직투': '성장주 복리 + 자가배당 원천',
-        '중개형 ISA': '하락장 방패(SOFR) + 건보료 0원',
-        'CMA 비상금': '배당 공백기 브리지 + 급전 버퍼',
-        '연금저축+IRP': '만 55세 이후 저율과세 연금'
-      };
-      const accountOrder = ['해외 직투', '중개형 ISA', 'CMA 비상금', '연금저축+IRP'];
-      const colorMap = ['#0f172a', '#0284c7', '#64748b', '#10b981'];
-
-      document.getElementById('dashboard-account-tbody').innerHTML = accountOrder.map((acc, i) => {
-        const krw = m.accountTotals[acc] || 0;
-        const pct = m.totalKrwMan > 0 ? (krw / m.totalKrwMan) * 100 : 0;
-        return `
-          <tr class="hover:bg-slate-50">
-            <td class="py-2.5 sm:py-3 px-2.5 sm:px-3 font-semibold text-slate-900 flex items-center gap-2 whitespace-nowrap">
-              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${colorMap[i]}"></span>
-              ${acc}
-            </td>
-            <td class="py-2.5 sm:py-3 px-2.5 sm:px-3 text-right font-bold text-slate-900 tabular-nums whitespace-nowrap">${fmt(krw)}만</td>
-            <td class="py-2.5 sm:py-3 px-2.5 sm:px-3 text-right font-semibold text-slate-600 tabular-nums">${pct.toFixed(1)}%</td>
-            <td class="py-2.5 sm:py-3 px-2.5 sm:px-3 text-xs text-slate-600 hidden sm:table-cell">${roleMap[acc]}</td>
-          </tr>
-        `;
-      }).join('');
-
-      // Buffer Card
-      document.getElementById('dash-sofr-krw').textContent = fmt(m.sofrKrw) + '만';
-      document.getElementById('dash-cma-krw').textContent = fmt(m.cmaKrw) + '만';
-      document.getElementById('dash-buffer-total').textContent = fmt(m.bufferTotal) + '만';
-      document.getElementById('dash-buffer-years').textContent = m.bufferYears.toFixed(1);
-
-      // Financial Income Card
-      const inc = Number(state.annualIncomeMan) || 0;
-      const dashIncInput = document.getElementById('dash-income-input');
-      if (document.activeElement !== dashIncInput) dashIncInput.value = inc;
-      const margin = 1000 - inc;
-      document.getElementById('dash-income-margin').textContent = margin >= 0 ? `+${fmt(margin)}만 원` : `${fmt(margin)}만 원 (초과)`;
-      document.getElementById('dash-income-margin').className = margin >= 0 ? 'text-emerald-700 tabular-nums' : 'text-rose-600 tabular-nums';
-      const bar = document.getElementById('dash-income-bar');
-      bar.style.width = `${Math.min((inc / 1000) * 100, 100)}%`;
-      bar.className = `h-full rounded-full transition-all duration-300 ${inc <= 1000 ? 'bg-emerald-500' : 'bg-rose-500'}`;
-      document.getElementById('dash-income-pct').textContent = `${((inc / 1000) * 100).toFixed(1)}% 사용`;
-      const incBadge = document.getElementById('dash-income-badge');
-      if (inc <= 1000) {
-        incBadge.textContent = '안전 (0원)';
-        incBadge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 whitespace-nowrap shrink-0';
-      } else {
-        incBadge.textContent = '주의 (초과)';
-        incBadge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-200 whitespace-nowrap shrink-0';
+      let sig = "초록불", color = "text-emerald-700", badgeCls = "bg-emerald-100 text-emerald-800", bannerCls = "bg-emerald-50 border-emerald-200 text-emerald-900";
+      let guide = "직투 100% 매도 (가장 비중 높은 종목부터 리밸런싱 겸용)";
+      if (directUsd > 0 && mdd < -10) {
+        sig = "빨간불"; color = "text-rose-700"; badgeCls = "bg-rose-100 text-rose-800"; bannerCls = "bg-rose-50 border-rose-200 text-rose-900";
+        guide = "직투 매도 전면 중단! ISA(SOFR)·CMA 버퍼에서 생활비 1,800만 원 인출";
+      } else if (directUsd > 0 && mdd < -5) {
+        sig = "연두불"; color = "text-amber-700"; badgeCls = "bg-amber-100 text-amber-800"; bannerCls = "bg-amber-50 border-amber-200 text-amber-900";
+        guide = "직투 50~100% 매도 (덜 빠진 VFLO·SPYM 위주 + 배당금 활용)";
       }
 
-      renderDonutChart(accountOrder, accountOrder.map(a => m.accountTotals[a] || 0), colorMap);
+      document.getElementById("kpiSignal").innerText = sig;
+      document.getElementById("kpiSignal").className = "text-lg md:text-2xl font-bold mt-1 " + color;
+      document.getElementById("headerSignalBadge").innerText = sig;
+      document.getElementById("headerSignalBadge").className = "px-2.5 py-1 rounded-full text-xs font-bold " + badgeCls;
+      document.getElementById("actionBanner").className = "border rounded-xl p-3.5 text-sm font-medium " + bannerCls;
+      document.getElementById("actionBanner").innerText = "실행 가이드: " + guide;
 
-      // Sync global inputs
-      const fxIn = document.getElementById('input-fx');
-      const athIn = document.getElementById('input-ath');
-      const incIn = document.getElementById('input-income');
-      if (document.activeElement !== fxIn) fxIn.value = state.fx;
-      if (document.activeElement !== athIn) athIn.value = state.athUsd;
-      if (document.activeElement !== incIn) incIn.value = state.annualIncomeMan;
+      document.getElementById("chkFx").innerText = fmtNum(appData.fx) + " 원/USD";
+      document.getElementById("chkPeak").innerText = "$" + fmtNum(appData.peakUsd);
+      document.getElementById("chkBuffer").innerText = `${fmtNum(bufferKrw)} 만원 (${(bufferKrw/1800).toFixed(1)}년)`;
+      document.getElementById("chkIncome").innerText = `${fmtNum(appData.annualIncome)} 만원 ${appData.annualIncome <= 1000 ? "(안전)" : "(주의)"}`;
 
-      renderAssets(m);
-      renderLogs();
-      updateSimulator(Number(document.getElementById('mdd-slider').value || 0));
-    }
+      // Render dynamic holdings cards
+      const hBox = document.getElementById("holdingsList");
+      hBox.innerHTML = appData.holdings.map(h => `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 bg-slate-50 rounded-lg border border-slate-200">
+          <div>
+            <span class="text-[11px] font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded">${h.acct}</span>
+            <span class="text-[11px] font-semibold text-slate-500 ml-1">${h.ticker}</span>
+            <p class="text-sm font-bold text-slate-900 mt-0.5">${h.name}</p>
+          </div>
+          <div class="flex items-center gap-4 text-right text-sm">
+            <div><p class="text-[11px] text-slate-500">수량</p><p class="font-semibold">${h.qty}</p></div>
+            <div><p class="text-[11px] text-slate-500">현재가</p><p class="font-semibold">${h.curr === "USD" ? "$" : ""}${h.price.toLocaleString()}</p></div>
+            <div class="w-24"><p class="text-[11px] text-slate-500">평가액</p><p class="font-bold text-slate-900">${fmtNum(h.krw)} 만원</p></div>
+          </div>
+        </div>
+      `).join("");
 
-    function renderDonutChart(labels, values, colors) {
-      const ctx = document.getElementById('donutChart').getContext('2d');
-      if (donutChart) {
-        donutChart.data.datasets[0].data = values;
-        donutChart.update();
-        return;
-      }
-      donutChart = new Chart(ctx, {
-        type: 'doughnut',
+      // Doughnut Chart
+      const labels = Object.keys(acctMap);
+      const dataVals = Object.values(acctMap);
+      const ctx = document.getElementById("allocChart").getContext("2d");
+      if (allocChart) allocChart.destroy();
+      allocChart = new Chart(ctx, {
+        type: "doughnut",
         data: {
           labels,
-          datasets: [{ data: values, backgroundColor: colors, borderWidth: 2, borderColor: '#fff', hoverOffset: 6 }]
+          datasets: [{ data: dataVals, backgroundColor: ["#1e293b","#0284c7","#0d9488","#6366f1","#94a3b8","#f59e0b"] }]
         },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          cutout: '64%',
-          plugins: {
-            legend: { position: 'bottom', labels: { boxWidth: 11, padding: 12, font: { size: 11, family: 'Inter, Noto Sans KR' } } },
-            tooltip: {
-              callbacks: {
-                label: (c) => {
-                  const t = c.dataset.data.reduce((a, b) => a + b, 0);
-                  const pct = t > 0 ? ((c.parsed / t) * 100).toFixed(1) : 0;
-                  return ` ${c.label}: ${fmt(c.parsed)}만원 (${pct}%)`;
-                }
-              }
-            }
-          }
-        }
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
       });
     }
 
-    function bindAssetInputs(container) {
-      container.querySelectorAll('.asset-input').forEach(input => {
-        input.addEventListener('change', (e) => {
-          const item = state.assets.find(x => x.id === e.target.dataset.assetId);
-          if (item) {
-            item.value = Math.max(0, Number(e.target.value) || 0);
-            saveState(true);
-            renderAll();
-          }
-        });
+    function simulateMdd(pct) {
+      document.getElementById("mddSliderVal").innerText = pct + "%";
+      let msg = "";
+      if (pct >= -5) msg = "초록불: 직투 100% 매도 (가장 비중 높은 종목부터 리밸런싱 겸용)";
+      else if (pct >= -10) msg = "연두불: 직투 50~100% 매도 (덜 빠진 VFLO·SPYM 위주 + 배당금 활용)";
+      else msg = "빨간불: 직투 매도 전면 중단! ISA(SOFR)·CMA 버퍼에서 생활비 인출";
+      document.getElementById("simResultText").innerText = msg;
+    }
+
+    function switchTab(id) {
+      ["dash","holdings","signal","settings"].forEach(t => {
+        document.getElementById("pane-" + t).classList.toggle("hidden", t !== id);
+        const d = document.getElementById("dtab-" + t);
+        if (d) d.className = (t === id) ? "tab-active px-4 py-1.5 rounded-lg text-sm font-medium transition" : "text-slate-300 hover:bg-slate-800 px-4 py-1.5 rounded-lg text-sm font-medium transition";
+        const m = document.getElementById("mtab-" + t);
+        if (m) m.className = (t === id) ? "mobile-tab-active flex flex-col items-center px-3 py-1" : "flex flex-col items-center px-3 py-1";
       });
     }
 
-    function renderAssets(m) {
-      // Desktop Table
-      const tbody = document.getElementById('assets-tbody-desktop');
-      tbody.innerHTML = m.computedAssets.map(a => {
-        const accTotal = m.accountTotals[a.account] || 1;
-        const currPct = (a.krwMan / accTotal) * 100;
-        const diffMan = Math.round(a.krwMan - (accTotal * a.targetPct) / 100);
-        const diffStr = diffMan > 0 ? `+${fmt(diffMan)}만` : (diffMan < 0 ? `${fmt(diffMan)}만` : '0만');
-        const diffClass = diffMan > 5 ? 'text-blue-700 font-bold' : (diffMan < -5 ? 'text-rose-600 font-bold' : 'text-slate-400');
-        return `
-          <tr class="hover:bg-slate-50">
-            <td class="py-3 px-3 text-xs font-semibold text-slate-600 whitespace-nowrap">${a.account}</td>
-            <td class="py-3 px-3 font-medium text-slate-900">${a.name}</td>
-            <td class="py-3 px-3 text-right text-slate-600 tabular-nums">${a.targetPct}%</td>
-            <td class="py-3 px-3 text-right">
-              <div class="inline-flex items-center gap-1">
-                <span class="text-xs text-slate-500">${a.currency === 'USD' ? '$' : ''}</span>
-                <input type="number" data-asset-id="${a.id}" value="${a.value}" min="0" step="${a.currency === 'USD' ? 100 : 10}"
-                  class="asset-input w-28 px-2.5 py-1.5 text-right text-sm font-bold text-slate-900 bg-amber-50 border border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 tabular-nums" />
-                <span class="text-xs text-slate-500">${a.currency === 'KRW' ? '만' : ''}</span>
-              </div>
-            </td>
-            <td class="py-3 px-3 text-right font-semibold text-slate-900 tabular-nums">${fmt(a.krwMan)}만</td>
-            <td class="py-3 px-3 text-right text-slate-700 tabular-nums">${currPct.toFixed(1)}%</td>
-            <td class="py-3 px-3 text-right tabular-nums ${diffClass}">${diffStr}</td>
-          </tr>
-        `;
-      }).join('');
-      bindAssetInputs(tbody);
-
-      // Mobile Stacked Cards
-      const cards = document.getElementById('assets-cards-mobile');
-      cards.innerHTML = m.computedAssets.map(a => {
-        const accTotal = m.accountTotals[a.account] || 1;
-        const currPct = (a.krwMan / accTotal) * 100;
-        const diffMan = Math.round(a.krwMan - (accTotal * a.targetPct) / 100);
-        const diffStr = diffMan > 0 ? `+${fmt(diffMan)}만` : (diffMan < 0 ? `${fmt(diffMan)}만` : '0만');
-        const diffClass = diffMan > 5 ? 'text-blue-700 bg-blue-50 border-blue-200' : (diffMan < -5 ? 'text-rose-600 bg-rose-50 border-rose-200' : 'text-slate-500 bg-slate-100 border-slate-200');
-        return `
-          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
-            <div class="flex items-start justify-between gap-2 mb-2.5">
-              <div>
-                <span class="text-[10px] font-bold text-slate-500 uppercase">${a.account} · 목표 ${a.targetPct}%</span>
-                <div class="text-sm font-bold text-slate-900 leading-tight mt-0.5">${a.name}</div>
-              </div>
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border shrink-0 tabular-nums ${diffClass}">
-                ${diffStr}
-              </span>
-            </div>
-            <div class="flex items-center justify-between gap-3">
-              <div class="flex items-center gap-1.5 flex-1">
-                <span class="text-xs font-semibold text-slate-500">${a.currency === 'USD' ? '$' : ''}</span>
-                <input type="number" data-asset-id="${a.id}" value="${a.value}" min="0" step="${a.currency === 'USD' ? 100 : 10}"
-                  class="asset-input w-full min-h-[44px] px-3 py-2 text-base font-bold text-slate-900 bg-amber-50 border border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 tabular-nums" />
-                <span class="text-xs font-semibold text-slate-500 shrink-0">${a.currency === 'KRW' ? '만' : ''}</span>
-              </div>
-              <div class="text-right shrink-0">
-                <div class="text-xs font-bold text-slate-900 tabular-nums">${fmt(a.krwMan)}만</div>
-                <div class="text-[11px] text-slate-500 tabular-nums">현재 ${currPct.toFixed(1)}%</div>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-      bindAssetInputs(cards);
-    }
-
-    function bindLogSelects(container) {
-      container.querySelectorAll('.log-select').forEach(sel => {
-        sel.addEventListener('change', (e) => {
-          const row = state.logs.find(x => x.id === e.target.dataset.logId);
-          if (row) {
-            row[e.target.dataset.field] = e.target.value;
-            saveState(true);
-            renderLogs();
-          }
-        });
-      });
-    }
-
-    function renderLogs() {
-      // Desktop Table
-      const tbody = document.getElementById('logs-tbody-desktop');
-      tbody.innerHTML = state.logs.map(log => {
-        const sigColor = log.signal === '초록불' ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-          : (log.signal === '연두불' ? 'bg-lime-50 text-lime-800 border-lime-300' : 'bg-rose-50 text-rose-800 border-rose-200');
-        const statusColor = log.status === '완료' ? 'bg-slate-900 text-white border-slate-900'
-          : (log.status === '버퍼인출' ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-slate-700 border-slate-300');
-        return `
-          <tr class="hover:bg-slate-50">
-            <td class="py-3 px-3 font-bold text-slate-900 whitespace-nowrap">${log.year}</td>
-            <td class="py-3 px-3 text-xs font-semibold text-blue-700 whitespace-nowrap">${log.timing}</td>
-            <td class="py-3 px-3 text-slate-700">${log.type}</td>
-            <td class="py-3 px-3 text-right font-semibold text-slate-900 tabular-nums whitespace-nowrap">${log.amount > 0 ? fmt(log.amount) + '만' : '-'}</td>
-            <td class="py-3 px-3">
-              <select data-log-id="${log.id}" data-field="signal" class="log-select text-xs font-bold px-2.5 py-1.5 rounded-lg border cursor-pointer ${sigColor}">
-                <option value="초록불" ${log.signal === '초록불' ? 'selected' : ''}>초록불</option>
-                <option value="연두불" ${log.signal === '연두불' ? 'selected' : ''}>연두불</option>
-                <option value="빨간불" ${log.signal === '빨간불' ? 'selected' : ''}>빨간불</option>
-              </select>
-            </td>
-            <td class="py-3 px-3">
-              <select data-log-id="${log.id}" data-field="status" class="log-select text-xs font-semibold px-2.5 py-1.5 rounded-lg border cursor-pointer ${statusColor}">
-                <option value="대기" ${log.status === '대기' ? 'selected' : ''}>대기</option>
-                <option value="완료" ${log.status === '완료' ? 'selected' : ''}>완료</option>
-                <option value="버퍼인출" ${log.status === '버퍼인출' ? 'selected' : ''}>버퍼인출</option>
-              </select>
-            </td>
-          </tr>
-        `;
-      }).join('');
-      bindLogSelects(tbody);
-
-      // Mobile Cards
-      const cards = document.getElementById('logs-cards-mobile');
-      cards.innerHTML = state.logs.map(log => {
-        const sigColor = log.signal === '초록불' ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-          : (log.signal === '연두불' ? 'bg-lime-50 text-lime-800 border-lime-300' : 'bg-rose-50 text-rose-800 border-rose-200');
-        const statusColor = log.status === '완료' ? 'bg-slate-900 text-white border-slate-900'
-          : (log.status === '버퍼인출' ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-slate-700 border-slate-300');
-        return `
-          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
-            <div class="flex items-start justify-between gap-2 mb-2.5">
-              <div>
-                <div class="flex items-center gap-1.5">
-                  <span class="text-sm font-extrabold text-slate-900">${log.year}</span>
-                  <span class="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md">${log.timing}</span>
-                </div>
-                <div class="text-xs text-slate-600 mt-1">${log.type}</div>
-              </div>
-              <div class="text-xs font-extrabold text-slate-900 tabular-nums shrink-0">${log.amount > 0 ? fmt(log.amount) + '만' : '-'}</div>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <select data-log-id="${log.id}" data-field="signal" class="log-select min-h-[44px] text-xs font-bold px-3 rounded-lg border ${sigColor}">
-                <option value="초록불" ${log.signal === '초록불' ? 'selected' : ''}>🟢 초록불</option>
-                <option value="연두불" ${log.signal === '연두불' ? 'selected' : ''}>🟡 연두불</option>
-                <option value="빨간불" ${log.signal === '빨간불' ? 'selected' : ''}>🔴 빨간불</option>
-              </select>
-              <select data-log-id="${log.id}" data-field="status" class="log-select min-h-[44px] text-xs font-semibold px-3 rounded-lg border ${statusColor}">
-                <option value="대기" ${log.status === '대기' ? 'selected' : ''}>대기</option>
-                <option value="완료" ${log.status === '완료' ? 'selected' : ''}>완료</option>
-                <option value="버퍼인출" ${log.status === '버퍼인출' ? 'selected' : ''}>버퍼인출</option>
-              </select>
-            </div>
-          </div>
-        `;
-      }).join('');
-      bindLogSelects(cards);
-    }
-
-    function renderRoadmap() {
-      document.getElementById('roadmap-tbody').innerHTML = ROADMAP_DATA.map(r => `
-        <tr class="hover:bg-slate-50">
-          <td class="py-2.5 px-3 font-semibold text-slate-900 whitespace-nowrap">${r.year}년 (만 ${r.age}세)</td>
-          <td class="py-2.5 px-3 text-[11px] font-medium text-slate-500 whitespace-nowrap">${r.stage}</td>
-          <td class="py-2.5 px-3 text-right tabular-nums text-slate-700">${fmt(r.divInterest)}</td>
-          <td class="py-2.5 px-3 text-right tabular-nums ${r.selfDiv > 0 ? 'text-amber-700 font-semibold' : 'text-slate-300'}">${r.selfDiv > 0 ? fmt(r.selfDiv) : '-'}</td>
-          <td class="py-2.5 px-3 text-right tabular-nums ${r.pension > 0 ? 'text-emerald-700 font-semibold' : 'text-slate-300'}">${r.pension > 0 ? fmt(r.pension) : '-'}</td>
-          <td class="py-2.5 px-3 text-right tabular-nums ${r.teachersPension > 0 ? 'text-blue-700 font-semibold' : 'text-slate-300'}">${r.teachersPension > 0 ? fmt(r.teachersPension) : '-'}</td>
-          <td class="py-2.5 px-3 text-right font-extrabold text-slate-900 tabular-nums">${fmt(r.total)}</td>
-          <td class="py-2.5 px-3 text-right font-bold text-slate-700 tabular-nums whitespace-nowrap">${fmt(r.monthly)}만</td>
-        </tr>
-      `).join('');
-
-      const ctx = document.getElementById('roadmapChart').getContext('2d');
-      if (roadmapChart) roadmapChart.destroy();
-      roadmapChart = new Chart(ctx, {
-        type: 'bar',
-        data: {
-          labels: ROADMAP_DATA.map(r => `${r.year.toString().slice(2)}'(${r.age})`),
-          datasets: [
-            { label: '배당·이자', data: ROADMAP_DATA.map(r => r.divInterest), backgroundColor: '#0f172a' },
-            { label: '자가배당', data: ROADMAP_DATA.map(r => r.selfDiv), backgroundColor: '#f59e0b' },
-            { label: '연금저축·IRP', data: ROADMAP_DATA.map(r => r.pension), backgroundColor: '#10b981' },
-            { label: '사학연금', data: ROADMAP_DATA.map(r => r.teachersPension), backgroundColor: '#0284c7' }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          scales: {
-            x: { stacked: true, grid: { display: false }, ticks: { font: { size: 10 } } },
-            y: { stacked: true, ticks: { callback: v => fmt(v), font: { size: 10 } } }
-          },
-          plugins: {
-            legend: { position: 'bottom', labels: { boxWidth: 11, padding: 12, font: { size: 11 } } },
-            tooltip: { callbacks: { label: (c) => ` ${c.dataset.label}: ${fmt(c.parsed.y)}만원` } }
-          }
-        }
-      });
-    }
-
-    function updateSimulator(val) {
-      const m = calculateMetrics();
-      const sig = getSignalInfo(val);
-      const simUsd = Math.round(m.ath * (1 + val / 100));
-      document.getElementById('sim-mdd-value').textContent = (val > 0 ? '+' : '') + val.toFixed(1) + '%';
-      document.getElementById('sim-usd-value').textContent = '$' + fmt(simUsd);
-      const simBadge = document.getElementById('sim-badge');
-      simBadge.textContent = sig.label;
-      simBadge.className = `px-2.5 py-0.5 rounded-full text-xs font-bold border ${sig.simBadgeClass}`;
-      const simGuide = document.getElementById('sim-guide');
-      simGuide.textContent = sig.simText;
-      simGuide.className = `text-xs sm:text-sm font-medium ${sig.simTextClass}`;
-    }
-
-    function switchTab(target) {
-      // Desktop buttons
-      document.querySelectorAll('.tab-btn').forEach(b => {
-        const active = b.dataset.tab === target;
-        b.classList.toggle('tab-active-desktop', active);
-        b.classList.toggle('text-slate-600', !active);
-        b.classList.toggle('hover:bg-slate-100', !active);
-      });
-      // Mobile buttons
-      document.querySelectorAll('.mobile-tab-btn').forEach(b => {
-        const active = b.dataset.tab === target;
-        b.classList.toggle('tab-active-mobile', active);
-        b.classList.toggle('font-bold', active);
-        b.classList.toggle('text-slate-500', !active);
-      });
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-      document.getElementById(`tab-${target}`).classList.remove('hidden');
-      if (target === 'roadmap') renderRoadmap();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    document.querySelectorAll('.tab-btn, .mobile-tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-    });
-
-    // Global Inputs
-    document.getElementById('input-fx').addEventListener('change', (e) => { state.fx = Math.max(500, Number(e.target.value) || 1400); saveState(true); renderAll(); });
-    document.getElementById('input-ath').addEventListener('change', (e) => { state.athUsd = Math.max(1, Number(e.target.value) || 607857); saveState(true); renderAll(); });
-    document.getElementById('input-income').addEventListener('change', (e) => { state.annualIncomeMan = Math.max(0, Number(e.target.value) || 0); saveState(true); renderAll(); });
-    document.getElementById('dash-income-input').addEventListener('change', (e) => { state.annualIncomeMan = Math.max(0, Number(e.target.value) || 0); saveState(true); renderAll(); });
-
-    // Slider
-    document.getElementById('mdd-slider').addEventListener('input', (e) => updateSimulator(Number(e.target.value)));
-
-    // JSON Export / Import / Reset
-    function exportJson() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `hybrid_fire_v3_backup_${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('JSON 백업 파일이 저장되었습니다.');
-    }
-
-    function triggerImport() {
-      document.getElementById('json-import-input').click();
-    }
-
-    document.getElementById('json-import-input').addEventListener('change', (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result));
-          if (!parsed.assets || !parsed.logs) throw new Error('Invalid format');
-          state = parsed;
-          saveState(false);
-          renderAll();
-          showToast('백업 데이터를 성공적으로 불러왔습니다.');
-        } catch {
-          showToast('올바른 JSON 백업 파일이 아닙니다.');
-        }
-      };
-      reader.readAsText(file);
-      e.target.value = '';
-    });
-
-    function resetAll() {
-      state = structuredClone(DEFAULT_STATE);
-      saveState(false);
+    // Init on load
+    const savedUrl = localStorage.getItem(STORAGE_URL_KEY);
+    if (savedUrl) {
+      document.getElementById("inpCsvUrl").value = savedUrl;
+      syncFromGoogleSheet();
+    } else {
       renderAll();
-      showToast('초기 기본값으로 복원되었습니다.');
     }
-
-    document.getElementById('btn-export-top').addEventListener('click', exportJson);
-    document.getElementById('btn-export-assets').addEventListener('click', exportJson);
-    document.getElementById('btn-import-top').addEventListener('click', triggerImport);
-    document.getElementById('btn-import-assets').addEventListener('click', triggerImport);
-    document.getElementById('btn-reset-top').addEventListener('click', resetAll);
-    document.getElementById('btn-reset-assets').addEventListener('click', resetAll);
-
-    window.addEventListener('DOMContentLoaded', () => {
-      renderAll();
-      renderRoadmap();
-    });
   </script>
 </body>
 </html>
