@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>하이브리드 FIRE V3 자동화 대시보드</title>
+  <title>하이브리드 파이어 전략</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='%23F59E0B'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' font-size='65'>🐷</text></svg>">
   <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='%23F59E0B'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' font-size='65'>🐷</text></svg>">
   <script src="https://cdn.tailwindcss.com"></script>
@@ -20,7 +20,7 @@
   <header class="bg-slate-900 text-white sticky top-0 z-30 shadow">
     <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
       <div>
-        <h1 class="text-base md:text-xl font-bold tracking-tight">하이브리드 FIRE V3 <span class="text-xs font-normal text-amber-300">최종판 (인출 순서 반영)</span></h1>
+        <h1 class="text-base md:text-xl font-bold tracking-tight">하이브리드 파이어 전략 <span class="text-xs font-normal text-amber-300">Ver 1</span></h1>
         <p class="text-[11px] md:text-xs text-slate-300" id="syncStatusText">기본 데이터 표시 중 ([연동 설정]에서 보유현황·매매이력 CSV 2개를 연결하세요)</p>
       </div>
       <div class="flex items-center gap-2">
@@ -31,10 +31,10 @@
     <!-- Desktop Nav -->
     <nav class="hidden md:flex max-w-7xl mx-auto px-4 gap-2 pb-2">
       <button onclick="switchTab('dash')" id="dtab-dash" class="tab-active px-4 py-1.5 rounded-lg text-sm font-medium transition">종합 상황판</button>
-      <button onclick="switchTab('signal')" id="dtab-signal" class="text-slate-300 hover:bg-slate-800 px-4 py-1.5 rounded-lg text-sm font-medium transition">신호등 & 자동주문</button>
+      <button onclick="switchTab('signal')" id="dtab-signal" class="text-slate-300 hover:bg-slate-800 px-4 py-1.5 rounded-lg text-sm font-medium transition">주문사항</button>
       <button onclick="switchTab('history')" id="dtab-history" class="text-slate-300 hover:bg-slate-800 px-4 py-1.5 rounded-lg text-sm font-medium transition">매매·인출 이력</button>
       <button onclick="switchTab('holdings')" id="dtab-holdings" class="text-slate-300 hover:bg-slate-800 px-4 py-1.5 rounded-lg text-sm font-medium transition">보유 종목</button>
-      <button onclick="switchTab('strategy')" id="dtab-strategy" class="text-slate-300 hover:bg-slate-800 px-4 py-1.5 rounded-lg text-sm font-medium transition">V3 전략 가이드</button>
+      <button onclick="switchTab('strategy')" id="dtab-strategy" class="text-slate-300 hover:bg-slate-800 px-4 py-1.5 rounded-lg text-sm font-medium transition">파이어 전략</button>
       <button onclick="switchTab('settings')" id="dtab-settings" class="text-slate-300 hover:bg-slate-800 px-4 py-1.5 rounded-lg text-sm font-medium transition">연동 설정</button>
     </nav>
   </header>
@@ -201,8 +201,8 @@
       <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-3">
         <div class="flex flex-wrap justify-between items-center gap-2">
           <div>
-            <h2 class="text-base font-bold text-slate-900">매매 · 인출 이력 (구글 시트 <code>매매이력</code> 탭 — 종목명 열 포함)</h2>
-            <p class="text-xs text-slate-500">열 순서: <code>날짜 | 구분 | 티커 | 종목명 | 수량 | 단가 | 메모</code> (D열 종목명은 XLOOKUP 수식 자동 입력)</p>
+            <h2 class="text-base font-bold text-slate-900">매매 · 인출 이력 (구글 시트 <code>매매이력</code> 탭)</h2>
+            <p class="text-xs text-slate-500">열 순서: <code>날짜 | 구분 | 티커 | 종목명 | 수량 | 단가 | 메모</code></p>
           </div>
           <span id="historyCountBadge" class="text-xs font-bold bg-slate-100 text-slate-700 px-2.5 py-1 rounded-full">0건</span>
         </div>
@@ -226,7 +226,7 @@
       <!-- Intro Banner -->
       <div class="bg-slate-900 text-white rounded-2xl p-5 space-y-2">
         <span class="text-[11px] font-bold bg-amber-400 text-slate-900 px-2 py-0.5 rounded-full">기준일: 2026년 12월 26일 · 하이브리드 FIRE V3</span>
-        <h2 class="text-lg font-bold">V3 전략 가이드 (최종 확정판)</h2>
+        <h2 class="text-lg font-bold">파이어 전략 (최종 확정판)</h2>
         <p class="text-xs md:text-sm text-slate-200 leading-relaxed">
           초반 5~6년(만 50~54세) 동안 <strong>최종 3줄 규칙</strong>과 <strong>12월 연금저축 이전 · 1월 초 생활비 자가배당 분리 실행</strong>을 적용해
           금융소득 지역 건강보험료 0원, 성장주 복리 극대화(2032년 기준 배당여행 전략 대비 약 6,500만~9,500만 원 우위),
@@ -502,10 +502,10 @@
   <!-- Mobile Bottom Nav -->
   <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 flex justify-around py-2 z-30 text-[10px] text-slate-500">
     <button onclick="switchTab('dash')" id="mtab-dash" class="mobile-tab-active flex flex-col items-center px-1.5 py-1">상황판</button>
-    <button onclick="switchTab('signal')" id="mtab-signal" class="flex flex-col items-center px-1.5 py-1">자동주문</button>
+    <button onclick="switchTab('signal')" id="mtab-signal" class="flex flex-col items-center px-1.5 py-1">주문사항</button>
     <button onclick="switchTab('history')" id="mtab-history" class="flex flex-col items-center px-1.5 py-1">이력</button>
     <button onclick="switchTab('holdings')" id="mtab-holdings" class="flex flex-col items-center px-1.5 py-1">종목</button>
-    <button onclick="switchTab('strategy')" id="mtab-strategy" class="flex flex-col items-center px-1.5 py-1">가이드</button>
+    <button onclick="switchTab('strategy')" id="mtab-strategy" class="flex flex-col items-center px-1.5 py-1">파이어 전략</button>
   </nav>
 
   <script>
@@ -654,7 +654,7 @@
             date: new Date(y, 0, 6),
             title: `${y}년 1월 초 생활비 자가배당 실행`,
             steps: [
-              "① [신호등 & 자동주문] 탭에서 자동 계산된 주수 확인",
+              "① [주문사항] 탭에서 자동 계산된 주수 확인",
               "② 원금 이상: 초과 비중 직투 매도 / 미만: ① CMA→② ISA 인출",
               "③ 매매이력 탭에 '생활비매도' 1줄 기록 → 자동 완료!"
             ]
@@ -698,21 +698,27 @@
               <th class="p-2 border border-slate-200">종목명</th>
               <th class="p-2 border border-slate-200 text-right">수량</th>
               <th class="p-2 border border-slate-200 text-right">단가</th>
+              <th class="p-2 border border-slate-200 text-right text-indigo-700">총액 (수량×단가)</th>
               <th class="p-2 border border-slate-200">메모</th>
             </tr>
           </thead>
           <tbody>
-            ${txHistory.map(t => `
+            ${txHistory.map(t => {
+              const totalAmt = t.qty * t.price;
+              const totalStr = totalAmt.toLocaleString("ko-KR", { maximumFractionDigits: 2 });
+              return `
               <tr>
                 <td class="p-2 border border-slate-200 font-mono">${t.date}</td>
                 <td class="p-2 border border-slate-200 font-bold ${t.type.includes('매도')||t.type.includes('인출') ? 'text-rose-700' : 'text-emerald-700'}">${t.type}</td>
                 <td class="p-2 border border-slate-200 font-semibold">${t.ticker}</td>
                 <td class="p-2 border border-slate-200 text-slate-900 font-medium">${t.name || '-'}</td>
-                <td class="p-2 border border-slate-200 text-right">${t.qty.toLocaleString()}</td>
-                <td class="p-2 border border-slate-200 text-right">${t.price.toLocaleString()}</td>
+                <td class="p-2 border border-slate-200 text-right">${t.qty.toLocaleString("ko-KR")}</td>
+                <td class="p-2 border border-slate-200 text-right">${t.price.toLocaleString("ko-KR")}</td>
+                <td class="p-2 border border-slate-200 text-right font-bold text-indigo-700">${totalStr}</td>
                 <td class="p-2 border border-slate-200 text-slate-500">${t.memo}</td>
               </tr>
-            `).join("")}
+              `;
+            }).join("")}
           </tbody>
         </table>
       `;
