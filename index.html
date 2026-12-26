@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>하이브리드 FIRE V3 대시보드 (V7 - 자동 비서 종합 상황판)</title>
+  <title>하이브리드 FIRE V3 대시보드 (V9 - 기준점 이동형 종합 상황판)</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='%23F59E0B'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' font-size='65'>🐷</text></svg>">
   <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='%23F59E0B'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' font-size='65'>🐷</text></svg>">
   <script src="https://cdn.tailwindcss.com"></script>
@@ -20,7 +20,7 @@
   <header class="bg-slate-900 text-white sticky top-0 z-30 shadow">
     <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
       <div>
-        <h1 class="text-base md:text-xl font-bold tracking-tight">하이브리드 FIRE V3 대시보드 <span class="text-xs font-normal text-amber-300">V7 (종합 상황판)</span></h1>
+        <h1 class="text-base md:text-xl font-bold tracking-tight">하이브리드 FIRE V3 대시보드 <span class="text-xs font-normal text-amber-300">V9 (기준점 이동형 종합 상황판)</span></h1>
         <p class="text-[11px] md:text-xs text-slate-300" id="syncStatusText">기본 데이터 표시 중 (구글 시트 CSV URL을 연결하세요)</p>
       </div>
       <div class="flex items-center gap-2">
@@ -40,7 +40,7 @@
 
   <main class="max-w-7xl mx-auto px-4 pt-5 space-y-4">
 
-    <!-- 1. EXECUTIVE BRIEFING CARD (시장 + 내 자산 + 지금 할 일 + 다가오는 일정) -->
+    <!-- 1. EXECUTIVE BRIEFING CARD -->
     <section class="bg-slate-900 text-white rounded-2xl p-4 md:p-5 shadow-md space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 pb-2.5">
         <div class="flex items-center gap-2">
@@ -60,10 +60,13 @@
           <p id="briefActionNow" class="font-bold text-amber-300">-</p>
           <button onclick="switchTab('signal')" class="text-[11px] text-slate-300 underline hover:text-white">종목별 주문 주수 계산기 열기 →</button>
         </div>
-        <div class="bg-slate-800/80 rounded-xl p-3 space-y-1">
-          <p class="text-[11px] font-semibold text-slate-400">3. 다가오는 다음 일정</p>
+        <div class="bg-slate-800/80 rounded-xl p-3 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <p class="text-[11px] font-semibold text-slate-400">3. 다가오는 다음 일정</p>
+            <span id="dateAlertExactDate" class="text-[11px] font-mono text-indigo-300">-</span>
+          </div>
           <p id="dateAlertTitle" class="font-bold text-indigo-300">-</p>
-          <p id="dateAlertSub" class="text-[11px] text-slate-400">-</p>
+          <ul id="dateAlertSteps" class="text-[11px] text-slate-200 space-y-0.5 leading-snug"></ul>
         </div>
       </div>
     </section>
@@ -110,6 +113,10 @@
               <span id="chkPeak" class="font-bold text-slate-900">-</span>
             </div>
             <div class="flex justify-between p-2.5 bg-slate-50 rounded-lg">
+              <span class="text-slate-600">수익률 기준점 (직전 인출 후 USD)</span>
+              <span id="chkCost" class="font-bold text-slate-900">-</span>
+            </div>
+            <div class="flex justify-between p-2.5 bg-slate-50 rounded-lg">
               <span class="text-slate-600">버퍼 자산 (ISA SOFR + CMA)</span>
               <span id="chkBuffer" class="font-bold text-slate-900">-</span>
             </div>
@@ -121,8 +128,8 @@
           <!-- Profit Trigger Progress -->
           <div class="pt-1 space-y-2 text-xs">
             <div class="flex items-center justify-between">
-              <span class="font-bold text-slate-700">매수 원금 대비 수익률 트리거 (직투 USD 기준)</span>
-              <span id="triggerPctBadge" class="font-mono font-bold text-slate-600">매수 전</span>
+              <span class="font-bold text-slate-700">기준점 대비 수익률 트리거 (이동형, 직투 USD)</span>
+              <div class="flex items-center gap-2"><span id="triggerPctBadge" class="font-mono font-bold text-slate-600">매수 전</span><button onclick="resetRollingBaseline()" class="text-[10px] bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-2 py-0.5 rounded">기준점 갱신</button></div>
             </div>
             <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
               <div id="triggerBar" class="bg-emerald-500 h-2.5 rounded-full transition-all" style="width: 0%"></div>
@@ -148,7 +155,7 @@
       </div>
     </section>
 
-    <!-- TAB 3: SIGNAL, ORDER CALCULATOR & SHEET LOGIC -->
+    <!-- TAB 3: SIGNAL & ORDER CALCULATOR (간결 버전: 수식/로직 제거) -->
     <section id="pane-signal" class="hidden space-y-4">
       <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -166,51 +173,25 @@
       </div>
 
       <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-3">
-        <h2 class="text-base font-bold text-slate-900">2. 신호등 판정 기준 & 현재 산출 내역</h2>
-        <div class="bg-slate-900 text-slate-100 rounded-xl p-4 font-mono text-xs space-y-1.5">
-          <p class="text-emerald-300 font-bold">[실시간 MDD 산출식]</p>
-          <p>MDD(%) = (현재 직투 USD - 매수 후 전고점 USD) ÷ 매수 후 전고점 USD × 100</p>
-          <p id="detailCalcValues" class="text-amber-300">데이터 계산 중...</p>
-          <p id="detailCalcVerdict" class="text-white pt-1">판정 결과: -</p>
-        </div>
+        <h2 class="text-base font-bold text-slate-900">2. 신호등 3단계 판정 기준</h2>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
-          <div class="p-3 rounded-lg border border-emerald-200 bg-emerald-50">
-            <p class="font-bold text-emerald-800">초록불 (-5% 이내)</p>
-            <p class="text-emerald-900 mt-0.5">직투 100% 매도 (목표 초과분 우선 리밸런싱)</p>
+          <div class="p-3.5 rounded-lg border border-emerald-200 bg-emerald-50 space-y-1">
+            <p class="font-bold text-emerald-800 text-sm">초록불 (-5% 이내)</p>
+            <p class="text-emerald-900">직투 100% 매도 (목표 비중 초과분 우선 리밸런싱)</p>
           </div>
-          <div class="p-3 rounded-lg border border-amber-200 bg-amber-50">
-            <p class="font-bold text-amber-800">연두불 (-5% ~ -10%)</p>
-            <p class="text-amber-900 mt-0.5">직투 50~100% 매도 (덜 빠진 VFLO·SPYM 위주)</p>
+          <div class="p-3.5 rounded-lg border border-amber-200 bg-amber-50 space-y-1">
+            <p class="font-bold text-amber-800 text-sm">연두불 (-5% ~ -10%)</p>
+            <p class="text-amber-900">직투 50~100% 매도 (덜 빠진 VFLO·SPYM 위주)</p>
           </div>
-          <div class="p-3 rounded-lg border border-rose-200 bg-rose-50">
-            <p class="font-bold text-rose-800">빨간불 (-10% 초과 하락)</p>
-            <p class="text-rose-900 mt-0.5">직투 매도 중단, ISA(SOFR)·CMA 버퍼 인출</p>
+          <div class="p-3.5 rounded-lg border border-rose-200 bg-rose-50 space-y-1">
+            <p class="font-bold text-rose-800 text-sm">빨간불 (-10% 초과 하락)</p>
+            <p class="text-rose-900">직투 매도 중단, ISA(SOFR)·CMA 버퍼 인출</p>
           </div>
         </div>
       </div>
 
       <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-3">
-        <h2 class="text-base font-bold text-slate-900">3. 구글 시트(연동데이터 탭) 자동 계산 로직</h2>
-        <div class="overflow-x-auto">
-          <table class="w-full text-xs text-left border-collapse">
-            <thead>
-              <tr class="bg-slate-100 text-slate-700">
-                <th class="p-2 border border-slate-200 w-20">셀</th>
-                <th class="p-2 border border-slate-200 w-28">항목</th>
-                <th class="p-2 border border-slate-200">적용 수식</th>
-              </tr>
-            </thead>
-            <tbody class="text-slate-700">
-              <tr><td class="p-2 border border-slate-200 font-mono font-bold">F2</td><td class="p-2 border border-slate-200">기준 환율</td><td class="p-2 border border-slate-200 font-mono text-[11px]">=GOOGLEFINANCE("CURRENCY:USDKRW")</td></tr>
-              <tr><td class="p-2 border border-slate-200 font-mono font-bold">K3</td><td class="p-2 border border-slate-200">매수 기준일</td><td class="p-2 border border-slate-200">직접 입력 (예: 2028-03-15)</td></tr>
-              <tr><td class="p-2 border border-slate-200 font-mono font-bold">F3</td><td class="p-2 border border-slate-200">자동 전고점</td><td class="p-2 border border-slate-200 font-mono text-[11px] break-all">=IF(OR(E5+E6+E7=0, K3="", K3&gt;TODAY()), 0, MAX(INDEX(GOOGLEFINANCE("NYSEARCA:SPYM","high",K3,TODAY()),,2))*E5 + MAX(INDEX(GOOGLEFINANCE("NASDAQ:QQQM","high",K3,TODAY()),,2))*E6 + MAX(INDEX(GOOGLEFINANCE("NASDAQ:VFLO","high",K3,TODAY()),,2))*E7)</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-3">
-        <h2 class="text-base font-bold text-slate-900">4. 하락장(MDD) 시뮬레이션</h2>
+        <h2 class="text-base font-bold text-slate-900">3. 하락장(MDD) 시뮬레이션</h2>
         <div class="flex items-center gap-4">
           <input id="mddSlider" type="range" min="-40" max="5" step="1" value="0" oninput="simulateMdd(this.value)" class="w-full accent-slate-900" />
           <span id="mddSliderVal" class="text-sm font-bold w-14 text-right">0%</span>
@@ -219,10 +200,36 @@
       </div>
     </section>
 
-    <!-- TAB 4: STRATEGY REFERENCE -->
+    <!-- TAB 4: COMPREHENSIVE STRATEGY GUIDE -->
     <section id="pane-strategy" class="hidden space-y-4">
+      <!-- Intro -->
+      <div class="bg-slate-900 text-white rounded-2xl p-5 space-y-2">
+        <span class="text-[11px] font-bold bg-amber-400 text-slate-900 px-2 py-0.5 rounded-full">전략 한눈에 보기</span>
+        <h2 class="text-lg font-bold">하이브리드 FIRE V3 전략이란?</h2>
+        <p class="text-xs md:text-sm text-slate-200 leading-relaxed">
+          고배당주에만 의존할 때 생기는 <strong>배당소득세·건강보험료 부담과 장기 수익률 저하</strong>를 피하기 위해,
+          <strong>① 성장주 중심의 해외 직투 계좌(SPYM·QQQM·VFLO)</strong>로 자산을 키우고,
+          <strong>② 하락장 방어용 달러 버퍼(ISA SOFR·CMA)</strong>로 폭락장에서 주식을 헐값에 팔지 않도록 설계한 <strong>은퇴 자가배당(매도 인출) 전략</strong>입니다.
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 pt-2 text-xs">
+          <div class="bg-slate-800 rounded-xl p-3">
+            <p class="font-bold text-emerald-300">왜 성장주 + 자가배당인가?</p>
+            <p class="text-slate-300 mt-1">연 배당금 대신 필요한 만큼만 매도하면 양도소득세 연 250만 원 기본공제를 활용하고, 건보료 1,000만 원 기준도 안전하게 지킬 수 있습니다.</p>
+          </div>
+          <div class="bg-slate-800 rounded-xl p-3">
+            <p class="font-bold text-amber-300">왜 ISA·CMA 버퍼가 필요한가?</p>
+            <p class="text-slate-300 mt-1">주식 시장이 전고점 대비 -10% 넘게 빠졌을 때 주식을 팔지 않고 버퍼에서 1~2년 생활비를 꺼내 쓰며 반등을 기다리기 위함입니다.</p>
+          </div>
+          <div class="bg-slate-800 rounded-xl p-3">
+            <p class="font-bold text-indigo-300">왜 연금저축·IRP를 병행하는가?</p>
+            <p class="text-slate-300 mt-1">노후(만 55세 이후)까지 과세를 이연하고 세액공제 혜택을 챙겨, 장기 복리 효과와 절세를 동시에 확보합니다.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Portfolio Table -->
       <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-3">
-        <h2 class="text-base font-bold text-slate-900">하이브리드 FIRE V3 최종 포트폴리오 (2028년 3월 기준)</h2>
+        <h3 class="text-base font-bold text-slate-900">1. 계좌별 포트폴리오 구성 (2028년 3월 세팅 기준)</h3>
         <div class="overflow-x-auto">
           <table class="w-full text-xs text-left border-collapse">
             <thead>
@@ -230,59 +237,96 @@
                 <th class="p-2.5 border border-slate-200">계좌</th>
                 <th class="p-2.5 border border-slate-200">종목 (티커)</th>
                 <th class="p-2.5 border border-slate-200 text-right">목표 비중</th>
-                <th class="p-2.5 border border-slate-200">역할</th>
+                <th class="p-2.5 border border-slate-200">선정 이유 및 역할</th>
               </tr>
             </thead>
             <tbody>
-              <tr><td class="p-2.5 border border-slate-200 font-semibold">해외 직투</td><td class="p-2.5 border border-slate-200">SPYM (S&amp;P 500)</td><td class="p-2.5 border border-slate-200 text-right font-bold">50%</td><td class="p-2.5 border border-slate-200">핵심 성장 엔진</td></tr>
-              <tr><td class="p-2.5 border border-slate-200 font-semibold">해외 직투</td><td class="p-2.5 border border-slate-200">QQQM (나스닥 100)</td><td class="p-2.5 border border-slate-200 text-right font-bold">35%</td><td class="p-2.5 border border-slate-200">고성장·수익 극대화</td></tr>
-              <tr><td class="p-2.5 border border-slate-200 font-semibold">해외 직투</td><td class="p-2.5 border border-slate-200">VFLO (잉여현금흐름)</td><td class="p-2.5 border border-slate-200 text-right font-bold">15%</td><td class="p-2.5 border border-slate-200">하락장 방어·리밸런싱</td></tr>
-              <tr><td class="p-2.5 border border-slate-200 font-semibold">중개형 ISA (1억)</td><td class="p-2.5 border border-slate-200">KODEX 미국달러SOFR금리액티브 (455030)</td><td class="p-2.5 border border-slate-200 text-right font-bold">70%</td><td class="p-2.5 border border-slate-200">건보료 0원 달러 버퍼</td></tr>
-              <tr><td class="p-2.5 border border-slate-200 font-semibold">중개형 ISA (1억)</td><td class="p-2.5 border border-slate-200">KODEX 미국배당커버드콜액티브 (441640)</td><td class="p-2.5 border border-slate-200 text-right font-bold">30%</td><td class="p-2.5 border border-slate-200">현금흐름 보조</td></tr>
-              <tr><td class="p-2.5 border border-slate-200 font-semibold">연금저축 / IRP</td><td class="p-2.5 border border-slate-200">TIGER 미국S&amp;P500 / 나스닥100 / 머니마켓</td><td class="p-2.5 border border-slate-200 text-right font-bold">세액·노후</td><td class="p-2.5 border border-slate-200">장기 과세이연</td></tr>
-              <tr><td class="p-2.5 border border-slate-200 font-semibold">CMA 비상금</td><td class="p-2.5 border border-slate-200">발행어음 / RP (2,000만~3,517만)</td><td class="p-2.5 border border-slate-200 text-right font-bold">100%</td><td class="p-2.5 border border-slate-200">즉시 출금 생활비 브리지</td></tr>
+              <tr><td class="p-2.5 border border-slate-200 font-semibold">해외 직투</td><td class="p-2.5 border border-slate-200">SPYM (S&amp;P 500)</td><td class="p-2.5 border border-slate-200 text-right font-bold">50%</td><td class="p-2.5 border border-slate-200">미국 대형주 핵심 성장 엔진, 낮은 보수</td></tr>
+              <tr><td class="p-2.5 border border-slate-200 font-semibold">해외 직투</td><td class="p-2.5 border border-slate-200">QQQM (나스닥 100)</td><td class="p-2.5 border border-slate-200 text-right font-bold">35%</td><td class="p-2.5 border border-slate-200">장기 수익률 극대화(성장 가속기)</td></tr>
+              <tr><td class="p-2.5 border border-slate-200 font-semibold">해외 직투</td><td class="p-2.5 border border-slate-200">VFLO (잉여현금흐름)</td><td class="p-2.5 border border-slate-200 text-right font-bold">15%</td><td class="p-2.5 border border-slate-200">현금흐름 우수한 가치주, 하락장 방어·리밸런싱</td></tr>
+              <tr><td class="p-2.5 border border-slate-200 font-semibold">중개형 ISA (1억)</td><td class="p-2.5 border border-slate-200">KODEX 미국달러SOFR금리액티브 (455030)</td><td class="p-2.5 border border-slate-200 text-right font-bold">70%</td><td class="p-2.5 border border-slate-200">건보료 0원 달러 현금 버퍼 (폭락장 생활비)</td></tr>
+              <tr><td class="p-2.5 border border-slate-200 font-semibold">중개형 ISA (1억)</td><td class="p-2.5 border border-slate-200">KODEX 미국배당커버드콜액티브 (441640)</td><td class="p-2.5 border border-slate-200 text-right font-bold">30%</td><td class="p-2.5 border border-slate-200">비과세·분리과세 현금흐름 보조</td></tr>
+              <tr><td class="p-2.5 border border-slate-200 font-semibold">연금저축 / IRP</td><td class="p-2.5 border border-slate-200">TIGER 미국S&amp;P500 / 나스닥100 / 머니마켓</td><td class="p-2.5 border border-slate-200 text-right font-bold">세액·노후</td><td class="p-2.5 border border-slate-200">세액공제 한도 확보 및 55세 이후 연금 수령</td></tr>
+              <tr><td class="p-2.5 border border-slate-200 font-semibold">CMA 비상금</td><td class="p-2.5 border border-slate-200">발행어음 / RP (2,000만~3,517만)</td><td class="p-2.5 border border-slate-200 text-right font-bold">100%</td><td class="p-2.5 border border-slate-200">즉시 출금 가능한 1년 치 생활비 브리지</td></tr>
             </tbody>
           </table>
         </div>
       </div>
+
+      <!-- Age-based Cashflow -->
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-3">
+        <h3 class="text-base font-bold text-slate-900">2. 나이별 · 생애 주기별 현금흐름 계획</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700">
+                <th class="p-2.5 border border-slate-200">단계 / 시기</th>
+                <th class="p-2.5 border border-slate-200">핵심 생활비 재원</th>
+                <th class="p-2.5 border border-slate-200">운용 포인트</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="p-2.5 border border-slate-200 font-bold">1단계: 2028년 3월 (은퇴 출발)</td>
+                <td class="p-2.5 border border-slate-200">퇴직수당·기존 자산 세팅 완료</td>
+                <td class="p-2.5 border border-slate-200">ISA·CMA 즉시 세팅, 해외 직투 4주 분할 매수</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 border border-slate-200 font-bold">2단계: 은퇴 초기 ~ 만 54세 (브리지기)</td>
+                <td class="p-2.5 border border-slate-200">해외 직투 자가배당(연 1,800만) + ISA·CMA 버퍼</td>
+                <td class="p-2.5 border border-slate-200">신호등에 따라 직투 매도/버퍼 인출 스위칭, 건보료 1,000만 이하 유지</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 border border-slate-200 font-bold">3단계: 만 55세 ~ 64세 (사적연금 개시기)</td>
+                <td class="p-2.5 border border-slate-200">연금저축·IRP 개시 + 해외 직투 자가배당 축소</td>
+                <td class="p-2.5 border border-slate-200">저율 연금소득세(3.3~5.5%) 구간(연 1,500만 이하)에 맞춰 수령 시작</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 border border-slate-200 font-bold">4단계: 만 65세 이후 (국민연금 합류기)</td>
+                <td class="p-2.5 border border-slate-200">국민연금 + 사적연금 + 직투 잔여 자산</td>
+                <td class="p-2.5 border border-slate-200">공적연금이 기본 생활비를 받쳐주므로 직투 인출 부담 대폭 감소</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Calendar & Rules -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-2.5">
-          <h3 class="text-sm font-bold text-slate-900">시기별 연간 실행 캘린더</h3>
+          <h3 class="text-sm font-bold text-slate-900">3. 시기별 연간 실행 액션</h3>
           <ul class="text-xs text-slate-700 space-y-2 leading-relaxed">
-            <li>• <strong>2028년 3월 (1~4주차):</strong> 퇴직수당 수령 직후 ISA·CMA 즉시 세팅, 해외 직투는 주 1회(4회) 기계적 분할 매수. 완료 후 `K3`와 수량 입력.</li>
-            <li>• <strong>매년 12월 1~7일:</strong> 연금저축·IRP 세액공제 한도 이전 점검.</li>
-            <li>• <strong>매년 1월 6~8일:</strong> 신호등 확인 후 그해 생활비(1,800만 원) 자가배당 매도 또는 버퍼 인출.</li>
-            <li>• <strong>연중 상시 (+20% / +40% 돌파):</strong> +20% 돌파 시 내년 1년 치 선제 확보, +40% 돌파 시 +1년 치 추가 확보(최대 2년 치 3,600만 원).</li>
+            <li>• <strong>2028년 3월 (1~4주차):</strong> 퇴직수당 수령 직후 ISA·CMA 즉시 세팅, 해외 직투는 주 1회(4회) 기계적 분할 매수. 완료 후 시트에 매수기준일·수량 기록.</li>
+            <li>• <strong>매년 1월 6~8일:</strong> 대시보드 신호등 확인 후 그해 생활비(1,800만 원) 자가배당 매도 또는 버퍼 인출.</li>
+            <li>• <strong>매년 12월 1~7일:</strong> 연금저축·IRP 세액공제 한도 납입 및 연간 금융소득(1,000만 원) 점검.</li>
+            <li>• <strong>연중 상시 (+20% / +40% 돌파):</strong> 직전 기준점 대비 +20% 돌파 시 내년 1년 치 선제 확보, +40% 돌파 시 +1년 치 추가 확보(최대 2년 치 3,600만 원) 후 [기준점 갱신] 클릭.</li>
           </ul>
         </div>
         <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-2.5">
-          <h3 class="text-sm font-bold text-slate-900">세금 · 건보료 핵심 주의사항</h3>
+          <h3 class="text-sm font-bold text-slate-900">4. 꼭 지켜야 할 주의사항</h3>
           <ul class="text-xs text-slate-700 space-y-2 leading-relaxed">
             <li>• <strong>건보료 1,000만 원 방어:</strong> 직투 배당금 + CMA 이자 합계가 연 1,000만 원을 넘지 않도록 초과 현금은 건보료 0원인 <strong>ISA(SOFR)</strong>로 이동.</li>
-            <li>• <strong>양도소득세 절세:</strong> 11~12월에 +40% 추가 매도가 겹치면 <strong>1월 초로 이월</strong>해 연 250만 원 기본공제를 한 번 더 활용.</li>
-            <li>• <strong>버퍼 바닥 예외:</strong> 연속 폭락으로 CMA·SOFR 버퍼가 모두 소진된 경우에만 최소 생활비만큼 직투 매도.</li>
+            <li>• <strong>양도소득세 절세:</strong> 11~12월에 +40% 추가 매도가 겹치면 <strong>다음 해 1월 초로 이월</strong>해 연 250만 원 기본공제를 한 번 더 활용.</li>
+            <li>• <strong>버퍼 바닥 예외 규칙:</strong> 장기 폭락으로 CMA·SOFR 버퍼가 모두 소진된 경우에만 최소 생활비만큼 직투 매도.</li>
           </ul>
         </div>
       </div>
     </section>
 
-    <!-- TAB 5: SETTINGS -->
+    <!-- TAB 5: SETTINGS (매수 원금 수동 입력 제거, 구글 시트 CSV 연동만 유지) -->
     <section id="pane-settings" class="hidden space-y-5">
       <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-4">
-        <h2 class="text-base font-bold text-slate-900">구글 시트 CSV 연동 & 매수 원금 설정</h2>
+        <h2 class="text-base font-bold text-slate-900">구글 시트 CSV 연동 설정</h2>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">구글 시트 CSV 웹 게시 주소 (URL)</label>
           <input id="inpCsvUrl" type="url" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv"
             class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm bg-amber-50" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">해외 직투 총 매수 원금 (USD) — +20% / +40% 수익률 판정용</label>
-          <input id="inpCostBasisUsd" type="number" placeholder="예: 571428 (8억원 기준)"
-            class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm bg-amber-50" />
-          <p class="text-[11px] text-slate-500 mt-1">2028년 3월 매수를 마친 뒤 실제 투입한 달러 총액을 한 번만 입력해 두시면, 수익률 +20% / +40% 도달 여부를 상황판이 자동 판정합니다.</p>
+          <p class="text-[11px] text-slate-500 mt-1.5">
+            수익률 기준점(USD)은 구글 시트 <code>META / BASE_USD</code> 행 또는 대시보드의 [기준점 갱신] 버튼으로 매년 이동시키며, 시트에 값이 없을 경우 기본값(<strong>$571,428</strong>, 약 8억 원 기준)을 자동 사용합니다.
+          </p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button onclick="saveSettingsAndSync()" class="bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold px-5 py-2.5 rounded-lg">설정 저장 & 즉시 동기화</button>
+          <button onclick="saveSettingsAndSync()" class="bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold px-5 py-2.5 rounded-lg">연결 저장 & 즉시 동기화</button>
           <button onclick="clearCsvUrl()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-medium px-4 py-2.5 rounded-lg">연결 초기화</button>
         </div>
       </div>
@@ -299,9 +343,12 @@
   </nav>
 
   <script>
+    const DEFAULT_COST_BASIS_USD = 571428; // 약 8억 원 기준 (시트 META/COST_USD 연동 시 시트값 우선)
+
     const DEFAULT_DATA = {
       fx: 1400,
       peakUsd: 607857,
+      costUsd: DEFAULT_COST_BASIS_USD,
       annualIncome: 822,
       holdings: [
         { acct: "해외 직투", name: "SPDR Portfolio S&P 500 ETF", ticker: "SPYM", curr: "USD", qty: 0, price: 0, krw: 0, tgt: 50 },
@@ -321,7 +368,7 @@
     let allocChart = null;
     let currentSignal = "초록불";
     const STORAGE_URL_KEY = "fire_v3_sheet_csv_url";
-    const STORAGE_COST_KEY = "fire_v3_cost_basis_usd";
+    const STORAGE_BASE_USD_KEY = "fire_v3_rolling_base_usd";
 
     function fmtNum(n) { return Math.round(n || 0).toLocaleString("ko-KR"); }
     function parseCleanNum(s) { return parseFloat(String(s || "0").replace(/[^0-9.-]/g, "")) || 0; }
@@ -330,22 +377,54 @@
       const now = new Date();
       const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       document.getElementById("briefTodayDate").innerText = `기준일: ${today.getFullYear()}.${String(today.getMonth()+1).padStart(2,'0')}.${String(today.getDate()).padStart(2,'0')}`;
+
       const events = [
-        { date: new Date(2028, 2, 1), title: "2028년 3월 퇴직 직후 초기 매수", sub: "ISA·CMA 즉시, 직투 4회 분할 매수" }
+        {
+          date: new Date(2028, 2, 1),
+          title: "2028년 3월 퇴직 직후 초기 포트폴리오 세팅",
+          steps: [
+            "① ISA(1억): SOFR 70% · 배당커버드콜 30% 즉시 매수",
+            "② CMA 비상금: 2,000만 원(발행어음/RP) 예치",
+            "③ 해외 직투: SPYM 50%·QQQM 35%·VFLO 15% 4주 분할 매수",
+            "④ 완료 후 구글 시트에 매수기준일(K3)·수량(E5:E7) 입력"
+          ]
+        }
       ];
+
       const y = today.getFullYear();
       [y, y + 1].forEach(yr => {
         if (yr >= 2028) {
-          events.push({ date: new Date(yr, 0, 6), title: `${yr}년 1월 초 생활비 자가배당 점검`, sub: "신호등 확인 후 1,800만 원 실행" });
-          events.push({ date: new Date(yr, 11, 1), title: `${yr}년 12월 연금저축·IRP 이전 점검`, sub: "세액공제 한도 & 건보료 1,000만 확인" });
+          events.push({
+            date: new Date(yr, 0, 6),
+            title: `${yr}년 1월 초 생활비 자가배당 실행`,
+            steps: [
+              "① 대시보드 [신호등 & 주문계산] 탭에서 초록/연두/빨간불 확인",
+              "② 초록·연두불: 계산된 주수만큼 직투 매도(연 1,800만 원)",
+              "③ 빨간불: 직투 매도 중단, ISA(SOFR)·CMA 버퍼에서 인출",
+              "④ 매도 후 잔여 수량을 구글 시트 E5:E7에 업데이트"
+            ]
+          });
+          events.push({
+            date: new Date(yr, 11, 1),
+            title: `${yr}년 12월 연금저축·IRP 및 건보료 점검`,
+            steps: [
+              "① 연금저축·IRP 세액공제 한도 납입 여부 확인",
+              "② 직투 배당금 + CMA 이자 합계 1,000만 원 미만 체크",
+              "③ +40% 추가 매도 대상 시 1월 초로 이월해 절세 준비"
+            ]
+          });
         }
       });
+
       const upcoming = events.filter(e => e.date >= today).sort((a, b) => a.date - b.date)[0];
       if (!upcoming) return;
       const diffDays = Math.ceil((upcoming.date - today) / (1000 * 60 * 60 * 24));
+      const dStr = `${upcoming.date.getFullYear()}.${String(upcoming.date.getMonth()+1).padStart(2,'0')}.${String(upcoming.date.getDate()).padStart(2,'0')}`;
+
       document.getElementById("dateAlertBadge").innerText = diffDays === 0 ? "오늘 실행!" : `D-${diffDays}`;
+      document.getElementById("dateAlertExactDate").innerText = dStr;
       document.getElementById("dateAlertTitle").innerText = upcoming.title;
-      document.getElementById("dateAlertSub").innerText = upcoming.sub;
+      document.getElementById("dateAlertSteps").innerHTML = upcoming.steps.map(s => `<li>${s}</li>`).join("");
     }
 
     function parseCSV(text) {
@@ -372,7 +451,7 @@
         if (!res.ok) throw new Error("HTTP " + res.status);
         const csvText = await res.text();
         const rows = parseCSV(csvText);
-        let fx = 1400, peakUsd = 607857, annualIncome = 822;
+        let fx = 1400, peakUsd = 607857, costUsd = DEFAULT_COST_BASIS_USD, annualIncome = 822;
         const holdings = [];
 
         rows.forEach(r => {
@@ -380,6 +459,7 @@
           if (acct === "META") {
             if (ticker === "USDKRW") fx = parseCleanNum(price) || 1400;
             else if (ticker === "PEAK_USD") peakUsd = parseCleanNum(price) || 0;
+            else if (ticker === "BASE_USD" || ticker === "COST_USD") costUsd = parseCleanNum(price) || DEFAULT_COST_BASIS_USD;
             else if (ticker === "FIN_INC") annualIncome = parseCleanNum(price) || 0;
           } else if (acct && name) {
             holdings.push({
@@ -392,7 +472,7 @@
           }
         });
 
-        appData = { fx, peakUsd, annualIncome, holdings };
+        appData = { fx, peakUsd, costUsd, annualIncome, holdings };
         const now = new Date();
         const timeStr = now.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
         document.getElementById("syncStatusText").innerText = `동기화 완료 (${timeStr}) | 총 ${holdings.length}개 종목 연동됨`;
@@ -405,14 +485,11 @@
 
     function saveSettingsAndSync() {
       const url = document.getElementById("inpCsvUrl").value.trim();
-      const cost = document.getElementById("inpCostBasisUsd").value.trim();
-      if (cost) localStorage.setItem(STORAGE_COST_KEY, cost);
       if (url) {
         localStorage.setItem(STORAGE_URL_KEY, url);
         syncFromGoogleSheet();
       } else {
-        renderAll();
-        alert("매수 원금 설정이 저장되었습니다.");
+        alert("구글 시트 CSV 주소를 입력해 주세요.");
       }
     }
 
@@ -491,6 +568,19 @@
       `;
     }
 
+    
+    function resetRollingBaseline() {
+      const directs = appData.holdings.filter(h => h.curr === "USD");
+      const totalUsd = directs.reduce((s, h) => s + (h.qty * h.price), 0);
+      if (totalUsd <= 0) {
+        alert("현재 해외 직투 보유 금액이 $0(매수 전)입니다. 2028년 3월 매수 후 수량을 시트에 반영한 뒤 눌러주세요.");
+        return;
+      }
+      localStorage.setItem(STORAGE_BASE_USD_KEY, String(Math.round(totalUsd)));
+      renderAll();
+      alert(`새 수익률 기준점이 $${fmtNum(totalUsd)} 로 갱신되었습니다. 이제 이 금액 대비 +20% / +40%를 추적합니다.`);
+    }
+
     function renderAll() {
       let totalKrw = 0, directUsd = 0, bufferKrw = 0;
       const acctMap = {};
@@ -504,7 +594,8 @@
       });
 
       const mdd = appData.peakUsd > 0 ? (directUsd - appData.peakUsd) / appData.peakUsd * 100 : 0;
-      const costBasisUsd = parseCleanNum(localStorage.getItem(STORAGE_COST_KEY)) || 0;
+      const savedBase = parseCleanNum(localStorage.getItem(STORAGE_BASE_USD_KEY));
+      const costBasisUsd = savedBase > 0 ? savedBase : (appData.costUsd || DEFAULT_COST_BASIS_USD);
       const retPct = (directUsd > 0 && costBasisUsd > 0) ? ((directUsd - costBasisUsd) / costBasisUsd * 100) : null;
 
       document.getElementById("kpiTotalKrw").innerText = fmtNum(totalKrw) + " 만원";
@@ -541,7 +632,7 @@
       document.getElementById("briefActionNow").innerText = actionNow;
 
       if (retPct === null) {
-        document.getElementById("briefReturnLine").innerText = directUsd > 0 ? "연동 탭에 [매수 원금 USD] 입력 시 +20%/+40% 자동 판정" : "매수 전 대기 상태 (원금 $0)";
+        document.getElementById("briefReturnLine").innerText = `매수 전 대기 상태 (기준 원금 $${fmtNum(costBasisUsd)})`;
         document.getElementById("triggerPctBadge").innerText = "매수 전";
         document.getElementById("triggerBar").style.width = "0%";
       } else {
@@ -566,11 +657,9 @@
       document.getElementById("headerSignalBadge").innerText = sig;
       document.getElementById("headerSignalBadge").className = "px-2.5 py-1 rounded-full text-xs font-bold " + badgeCls;
 
-      document.getElementById("detailCalcValues").innerText = `대입: ($${fmtNum(directUsd)} - $${fmtNum(appData.peakUsd)}) ÷ $${fmtNum(appData.peakUsd)} × 100 = ${directUsd > 0 ? mdd.toFixed(2) + "%" : "0.0% (매수 전)"}`;
-      document.getElementById("detailCalcVerdict").innerText = `판정 결과: [${sig}] — ${brief}`;
-
       document.getElementById("chkFx").innerText = fmtNum(appData.fx) + " 원/USD";
       document.getElementById("chkPeak").innerText = "$" + fmtNum(appData.peakUsd);
+      document.getElementById("chkCost").innerText = "$" + fmtNum(costBasisUsd);
       document.getElementById("chkBuffer").innerText = `${fmtNum(bufferKrw)} 만원 (${(bufferKrw/1800).toFixed(1)}년)`;
       document.getElementById("chkIncome").innerText = `${fmtNum(appData.annualIncome)} 만원 ${appData.annualIncome <= 1000 ? "(안전)" : "(주의)"}`;
 
@@ -627,8 +716,6 @@
 
     updateDateAlert();
     const savedUrl = localStorage.getItem(STORAGE_URL_KEY);
-    const savedCost = localStorage.getItem(STORAGE_COST_KEY);
-    if (savedCost) document.getElementById("inpCostBasisUsd").value = savedCost;
     if (savedUrl) {
       document.getElementById("inpCsvUrl").value = savedUrl;
       syncFromGoogleSheet();
