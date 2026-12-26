@@ -645,11 +645,12 @@
           txHistory = tRows.map(r => ({
             date: r[0] || "",
             type: r[1] || "",
-            ticker: r[2] || "",
-            name: r[3] || "",
-            qty: parseCleanNum(r[4]),
-            price: parseCleanNum(r[5]),
-            memo: r[6] || ""
+            acct: r[2] || "",
+            ticker: r[3] || "",
+            name: r[4] || "",
+            qty: parseCleanNum(r[5]),
+            price: parseCleanNum(r[6]),
+            memo: r[7] || ""
           })).filter(x => x.date && x.type);
           txHistory.sort((a, b) => b.date.localeCompare(a.date));
         }
@@ -726,6 +727,7 @@
             <tr class="bg-slate-100 text-slate-700">
               <th class="p-2 border border-slate-200">날짜</th>
               <th class="p-2 border border-slate-200">구분</th>
+              <th class="p-2 border border-slate-200">계좌</th>
               <th class="p-2 border border-slate-200">티커</th>
               <th class="p-2 border border-slate-200">종목명</th>
               <th class="p-2 border border-slate-200 text-right">수량</th>
@@ -742,6 +744,7 @@
               <tr>
                 <td class="p-2 border border-slate-200 font-mono">${t.date}</td>
                 <td class="p-2 border border-slate-200 font-bold ${t.type.includes('매도')||t.type.includes('인출') ? 'text-rose-600' : 'text-emerald-600'}">${t.type}</td>
+                <td class="p-2 border border-slate-200"><span class="text-[11px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded whitespace-nowrap">${t.acct || '-'}</span></td>
                 <td class="p-2 border border-slate-200 font-semibold">${t.ticker}</td>
                 <td class="p-2 border border-slate-200 text-slate-900 font-medium">${t.name || '-'}</td>
                 <td class="p-2 border border-slate-200 text-right">${t.qty.toLocaleString("ko-KR")}</td>
