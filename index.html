@@ -734,6 +734,20 @@
       renderMemos();
     }
 
+    function getMemoPin() {
+      let pin = localStorage.getItem("fire_memo_pin");
+      if (!pin) {
+        pin = prompt("메모장 관리자 비밀번호를 입력하세요:");
+        if (pin !== null && pin.trim() !== "") {
+          pin = pin.trim();
+          localStorage.setItem("fire_memo_pin", pin);
+        } else {
+          return null;
+        }
+      }
+      return pin;
+    }
+
     async function saveEditMemo(row) {
       const catEl = document.getElementById(`editMemoCat-${row}`);
       const textEl = document.getElementById(`editMemoText-${row}`);
@@ -741,13 +755,15 @@
       const category = catEl.value || "요령";
       const text = (textEl.value || "").trim();
       if (!text) return;
+      const pin = getMemoPin();
+      if (!pin) return;
 
       try {
         await fetch(MEMO_WEBAPP_URL, {
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "update", row, category, content: text })
+          body: JSON.stringify({ action: "update", row, category, content: text, pin })
         });
         const target = memoItems.find(m => m.row === row);
         if (target) {
@@ -763,12 +779,14 @@
 
     async function deleteMemo(row) {
       if (!confirm("이 메모를 삭제할까요?")) return;
+      const pin = getMemoPin();
+      if (!pin) return;
       try {
         await fetch(MEMO_WEBAPP_URL, {
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "delete", row })
+          body: JSON.stringify({ action: "delete", row, pin })
         });
         memoItems = memoItems
           .filter(m => m.row !== row)
@@ -787,6 +805,8 @@
       const text = (input.value || "").trim();
       const category = catEl.value || "요령";
       if (!text) return;
+      const pin = getMemoPin();
+      if (!pin) return;
 
       btn.disabled = true;
       btn.innerText = "저장 중...";
@@ -798,7 +818,7 @@
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "add", category, content: text })
+          body: JSON.stringify({ action: "add", category, content: text, pin })
         });
         const maxRow = memoItems.reduce((mx, m) => Math.max(mx, m.row || 1), 1);
         memoItems.unshift({ row: maxRow + 1, date: dateStr, category, text });
