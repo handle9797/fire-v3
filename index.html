@@ -575,6 +575,7 @@
     let appData = DEFAULT_DATA;
     let txHistory = [];
     let memoItems = [];
+    let editingMemoRow = null;
     let allocChart = null;
     let currentSignal = "초록불";
 
@@ -649,7 +650,7 @@
             const date = cols[0] || "";
             const category = cols.length >= 3 ? (cols[1] || "메모") : "메모";
             const text = cols.length >= 3 ? (cols[2] || "") : (cols[1] || "");
-            if (text) memoItems.push({ date, category, text });
+            if (text) memoItems.push({ row: i + 1, date, category, text });
           }
           memoItems.reverse();
         }
@@ -685,15 +686,98 @@
         const badgeColor = m.category === "QNA"
           ? "bg-blue-50 text-blue-600 border-blue-200"
           : (m.category === "요령" ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-slate-100 text-slate-600 border-slate-200");
+        if (editingMemoRow === m.row) {
+          return `
+            <div class="p-3 bg-blue-50/60 rounded-xl border border-blue-200 space-y-2">
+              <div class="flex flex-col sm:flex-row gap-2">
+                <select id="editMemoCat-${m.row}" class="border border-slate-200 bg-white rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 shrink-0 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  <option value="요령" ${m.category === "요령" ? "selected" : ""}>요령</option>
+                  <option value="QNA" ${m.category === "QNA" ? "selected" : ""}>QNA</option>
+                  <option value="메모" ${m.category === "메모" ? "selected" : ""}>메모</option>
+                </select>
+                <input id="editMemoText-${m.row}" type="text" value="${escapeHtml(m.text)}"
+                  onkeydown="if(event.key==='Enter') saveEditMemo(${m.row})"
+                  class="flex-1 border border-slate-200 bg-white rounded-lg px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <div class="flex gap-1.5 shrink-0">
+                  <button onclick="saveEditMemo(${m.row})" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">저장</button>
+                  <button onclick="cancelEditMemo()" class="bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 text-xs font-semibold px-3 py-1.5 rounded-lg transition">취소</button>
+                </div>
+              </div>
+            </div>`;
+        }
         return `
           <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
             <div class="flex items-center justify-between gap-2">
-              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${badgeColor}">${escapeHtml(m.category)}</span>
-              <span class="text-[11px] font-mono text-slate-400">${escapeHtml(m.date)}</span>
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${badgeColor}">${escapeHtml(m.category)}</span>
+                <span class="text-[11px] font-mono text-slate-400">${escapeHtml(m.date)}</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="startEditMemo(${m.row})" class="text-[11px] font-semibold text-slate-500 hover:text-blue-600 px-1.5 py-0.5 rounded transition">수정</button>
+                <button onclick="deleteMemo(${m.row})" class="text-[11px] font-semibold text-slate-500 hover:text-rose-600 px-1.5 py-0.5 rounded transition">삭제</button>
+              </div>
             </div>
             <p class="text-slate-800 leading-relaxed whitespace-pre-wrap">${escapeHtml(m.text)}</p>
           </div>`;
       }).join("");
+    }
+
+    function startEditMemo(row) {
+      editingMemoRow = row;
+      renderMemos();
+      const el = document.getElementById(`editMemoText-${row}`);
+      if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+    }
+
+    function cancelEditMemo() {
+      editingMemoRow = null;
+      renderMemos();
+    }
+
+    async function saveEditMemo(row) {
+      const catEl = document.getElementById(`editMemoCat-${row}`);
+      const textEl = document.getElementById(`editMemoText-${row}`);
+      if (!catEl || !textEl) return;
+      const category = catEl.value || "요령";
+      const text = (textEl.value || "").trim();
+      if (!text) return;
+
+      try {
+        await fetch(MEMO_WEBAPP_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "update", row, category, content: text })
+        });
+        const target = memoItems.find(m => m.row === row);
+        if (target) {
+          target.category = category;
+          target.text = text;
+        }
+        editingMemoRow = null;
+        renderMemos();
+      } catch (err) {
+        alert("메모 수정 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.");
+      }
+    }
+
+    async function deleteMemo(row) {
+      if (!confirm("이 메모를 삭제할까요?")) return;
+      try {
+        await fetch(MEMO_WEBAPP_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "delete", row })
+        });
+        memoItems = memoItems
+          .filter(m => m.row !== row)
+          .map(m => m.row > row ? { ...m, row: m.row - 1 } : m);
+        if (editingMemoRow === row) editingMemoRow = null;
+        renderMemos();
+      } catch (err) {
+        alert("메모 삭제 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.");
+      }
     }
 
     async function submitMemo() {
@@ -714,9 +798,10 @@
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ category, content: text })
+          body: JSON.stringify({ action: "add", category, content: text })
         });
-        memoItems.unshift({ date: dateStr, category, text });
+        const maxRow = memoItems.reduce((mx, m) => Math.max(mx, m.row || 1), 1);
+        memoItems.unshift({ row: maxRow + 1, date: dateStr, category, text });
         input.value = "";
         renderMemos();
       } catch (err) {
