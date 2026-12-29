@@ -1299,7 +1299,30 @@
           </div>`;
       }).join("");
 
-      // Holdings tab (첫 화면 자산 비율 순서와 동일하게 정렬 + 표 형식)
+      // Holdings tab (첫 화면 자산 비율 순서와 동일하게 정렬 + 평균단가/수익률 자동 계산)
+      const costMap = {};
+      const sortedTxAsc = [...txHistory].sort((a, b) => a.date.localeCompare(b.date));
+
+      sortedTxAsc.forEach(t => {
+        const type = String(t.type || "");
+        // 배당/이자 내역은 평단가 계산에서 제외
+        if (type.includes("배당") || type.includes("이자")) return;
+        const key = `${t.acct}__${String(t.ticker || "").toUpperCase()}`;
+        if (!costMap[key]) costMap[key] = { qty: 0, cost: 0 };
+
+        const isSell = type.includes("매도") || type.includes("인출") || type.includes("출금");
+        if (!isSell && t.qty > 0 && t.price > 0) {
+          costMap[key].qty += t.qty;
+          costMap[key].cost += t.qty * t.price;
+        } else if (isSell && t.qty > 0) {
+          if (costMap[key].qty > 0) {
+            const avg = costMap[key].cost / costMap[key].qty;
+            costMap[key].qty = Math.max(0, costMap[key].qty - t.qty);
+            costMap[key].cost = Math.max(0, costMap[key].qty * avg);
+          }
+        }
+      });
+
       const sortedHoldings = [...appData.holdings].sort((a, b) => getAcctRank(a.acct) - getAcctRank(b.acct));
       if (sortedHoldings.length === 0) {
         document.getElementById("holdingsList").innerHTML = `<div class="p-4 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-600">아직 등록된 보유 종목이 없습니다.</div>`;
@@ -1312,20 +1335,44 @@
                 <th class="p-2 border border-slate-200">티커</th>
                 <th class="p-2 border border-slate-200">종목명</th>
                 <th class="p-2 border border-slate-200 text-right">수량</th>
+                <th class="p-2 border border-slate-200 text-right">평균단가</th>
                 <th class="p-2 border border-slate-200 text-right">현재가</th>
                 <th class="p-2 border border-slate-200 text-right text-blue-600">평가액</th>
+                <th class="p-2 border border-slate-200 text-right">수익률</th>
               </tr>
             </thead>
             <tbody>
-              ${sortedHoldings.map(h => `
+              ${sortedHoldings.map(h => {
+                const key = `${h.acct}__${String(h.ticker || "").toUpperCase()}`;
+                const c = costMap[key];
+                const isCma = h.acct.includes("CMA") || String(h.ticker || "").toUpperCase() === "CMA";
+                const avgPrice = (!isCma && c && c.qty > 0) ? (c.cost / c.qty) : null;
+                const retPct = (avgPrice && avgPrice > 0 && h.price > 0) ? ((h.price - avgPrice) / avgPrice * 100) : null;
+                const profit = (avgPrice && h.qty > 0) ? ((h.price - avgPrice) * h.qty) : null;
+                const currSym = h.curr === "USD" ? "$" : "";
+
+                let retHtml = `<span class="text-slate-400">-</span>`;
+                if (retPct !== null) {
+                  const sign = retPct >= 0 ? "+" : "";
+                  const colorCls = retPct > 0 ? "text-rose-600" : (retPct < 0 ? "text-blue-600" : "text-slate-600");
+                  const profitStr = h.curr === "USD"
+                    ? `${profit >= 0 ? "+" : "-"}$${fmtNum(Math.abs(profit))}`
+                    : `${profit >= 0 ? "+" : "-"}${fmtNum(Math.abs(profit))}원`;
+                  retHtml = `<span class="font-bold ${colorCls}">${sign}${retPct.toFixed(2)}%</span><br><span class="text-[10px] text-slate-400">${profitStr}</span>`;
+                }
+
+                return `
                 <tr>
                   <td class="p-2 border border-slate-200"><span class="text-[11px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded whitespace-nowrap">${h.acct}</span></td>
                   <td class="p-2 border border-slate-200 font-semibold">${h.ticker || '-'}</td>
                   <td class="p-2 border border-slate-200 text-slate-900 font-medium">${h.name}</td>
                   <td class="p-2 border border-slate-200 text-right tabular-nums">${h.qty.toLocaleString("ko-KR")}</td>
-                  <td class="p-2 border border-slate-200 text-right tabular-nums">${h.curr === "USD" ? "$" : ""}${h.price.toLocaleString("ko-KR")}</td>
+                  <td class="p-2 border border-slate-200 text-right tabular-nums text-slate-500">${avgPrice ? currSym + avgPrice.toLocaleString("ko-KR", { maximumFractionDigits: h.curr === "USD" ? 2 : 0 }) : "-"}</td>
+                  <td class="p-2 border border-slate-200 text-right tabular-nums">${currSym}${h.price.toLocaleString("ko-KR")}</td>
                   <td class="p-2 border border-slate-200 text-right font-bold text-blue-600 tabular-nums">${h.curr === "USD" ? "$" + fmtNum(h.qty * h.price) : fmtKrw(h.krw > 0 ? h.krw : h.qty * h.price)}</td>
-                </tr>`).join("")}
+                  <td class="p-2 border border-slate-200 text-right tabular-nums">${retHtml}</td>
+                </tr>`;
+              }).join("")}
             </tbody>
           </table>`;
       }
