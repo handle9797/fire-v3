@@ -1192,13 +1192,144 @@
         mddBadge.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600";
       }
 
-      // 매매이력에 올해 '배당' 또는 '이자' 기록이 있으면 자동 합산(해외 직투 티커는 USD->원 환산, 그 외 원 단위), 없으면 META FIN_INC 값(원 단위) 사용
-      const histIncome = txHistory
+      // 올해 CMA 일복리 이자 자동 계산 (주말·공휴일 정산 지연 반영)
+      const CMA_ANNUAL_RATE = 0.028; // 세전 연 2.8% (증권사 금리에 맞게 수정 가능)
+
+      // 한국 고정 공휴일 및 2026~2042년 음력(설·부처님오신날·추석)·주요 대체공휴일
+      const KR_FIXED_HOLIDAYS = new Set([
+        "01-01", "03-01", "05-05", "06-06", "08-15", "10-03", "10-09", "12-25"
+      ]);
+      const KR_LUNAR_HOLIDAYS = new Set([
+        // 2026년
+        "2026-02-16","2026-02-17","2026-02-18","2026-03-02","2026-05-24","2026-05-25",
+        "2026-08-17","2026-09-24","2026-09-25","2026-09-26","2026-10-05",
+        // 2027년
+        "2027-02-06","2027-02-07","2027-02-08","2027-02-09","2027-05-13","2027-08-16",
+        "2027-09-14","2027-09-15","2027-09-16","2027-10-04","2027-10-11",
+        // 2028년
+        "2028-01-26","2028-01-27","2028-01-28","2028-05-02","2028-10-02","2028-10-03","2028-10-04",
+        // 2029년
+        "2029-02-12","2029-02-13","2029-02-14","2029-05-07","2029-05-20","2029-05-21",
+        "2029-09-21","2029-09-22","2029-09-23","2029-09-24",
+        // 2030년
+        "2030-02-02","2030-02-03","2030-02-04","2030-02-05","2030-05-06","2030-05-09",
+        "2030-09-11","2030-09-12","2030-09-13",
+        // 2031년
+        "2031-01-22","2031-01-23","2031-01-24","2031-03-03","2031-05-28",
+        "2031-09-30","2031-10-01","2031-10-02",
+        // 2032년
+        "2032-02-10","2032-02-11","2032-02-12","2032-05-16","2032-05-17",
+        "2032-08-16","2032-09-18","2032-09-19","2032-09-20","2032-09-21","2032-10-04","2032-10-11","2032-12-27",
+        // 2033년
+        "2033-01-30","2033-01-31","2033-02-01","2033-02-02","2033-05-06",
+        "2033-10-07","2033-10-08","2033-10-09","2033-10-10","2033-12-26",
+        // 2034년
+        "2034-02-18","2034-02-19","2034-02-20","2034-02-21","2034-05-25",
+        "2034-09-26","2034-09-27","2034-09-28",
+        // 2035년
+        "2035-02-07","2035-02-08","2035-02-09","2035-05-07","2035-05-15",
+        "2035-09-15","2035-09-16","2035-09-17","2035-09-18",
+        // 2036년
+        "2036-01-27","2036-01-28","2036-01-29","2036-01-30","2036-03-03","2036-05-03","2036-05-06",
+        "2036-10-03","2036-10-04","2036-10-05","2036-10-06",
+        // 2037년
+        "2037-02-14","2037-02-15","2037-02-16","2037-02-17","2037-03-02","2037-05-22",
+        "2037-08-17","2037-09-23","2037-09-24","2037-09-25","2037-10-05",
+        // 2038년
+        "2038-02-03","2038-02-04","2038-02-05","2038-05-11",
+        "2038-08-16","2038-09-12","2038-09-13","2038-09-14","2038-09-15","2038-10-04","2038-10-11","2038-12-27",
+        // 2039년
+        "2039-01-23","2039-01-24","2039-01-25","2039-01-26","2039-05-02",
+        "2039-10-01","2039-10-02","2039-10-03","2039-10-04","2039-10-10","2039-12-26",
+        // 2040년
+        "2040-02-11","2040-02-12","2040-02-13","2040-02-14","2040-05-07","2040-05-18",
+        "2040-09-20","2040-09-21","2040-09-22",
+        // 2041년
+        "2041-01-31","2041-02-01","2041-02-02","2041-05-06","2041-05-07","2041-05-08",
+        "2041-09-09","2041-09-10","2041-09-11",
+        // 2042년
+        "2042-01-21","2042-01-22","2042-01-23","2042-03-03","2042-05-26",
+        "2042-09-27","2042-09-28","2042-09-29","2042-09-30"
+      ]);
+
+      function isBusinessDay(dt) {
+        const day = dt.getDay();
+        if (day === 0 || day === 6) return false;
+        const mm = String(dt.getMonth() + 1).padStart(2, "0");
+        const dd = String(dt.getDate()).padStart(2, "0");
+        const fullKey = `${dt.getFullYear()}-${mm}-${dd}`;
+        if (KR_FIXED_HOLIDAYS.has(`${mm}-${dd}`) || KR_LUNAR_HOLIDAYS.has(fullKey)) return false;
+        return true;
+      }
+
+      function calcCmaDailyInterest(yearStr) {
+        const y = Number(yearStr);
+        const startOfYear = new Date(y, 0, 1);
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const endOfYear = new Date(y, 11, 31);
+        const calcEnd = today < endOfYear ? today : endOfYear;
+
+        const flowByDate = {};
+        let bal = 0;
+
+        txHistory.forEach(t => {
+          const acct = String(t.acct || "");
+          const ticker = String(t.ticker || "").toUpperCase();
+          const type = String(t.type || "");
+          if (!(acct.includes("CMA") || ticker === "CMA") || type.includes("이자") || type.includes("배당")) return;
+
+          const parts = String(t.date || "").replace(/\./g, "-").split("-").map(Number);
+          if (parts.length !== 3) return;
+          const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+          const isOut = /매도|인출|출금/.test(type);
+          const amt = (t.qty * (t.price || 1)) * (isOut ? -1 : 1);
+
+          if (dt < startOfYear) {
+            bal = Math.max(0, bal + amt);
+          } else if (dt <= calcEnd) {
+            const key = `${parts[0]}-${String(parts[1]).padStart(2, "0")}-${String(parts[2]).padStart(2, "0")}`;
+            flowByDate[key] = (flowByDate[key] || 0) + amt;
+          }
+        });
+
+        let totalInterest = 0;
+        let pendingInt = 0;
+        const dailyRate = CMA_ANNUAL_RATE / 365;
+
+        for (let d = new Date(startOfYear); d <= calcEnd; d.setDate(d.getDate() + 1)) {
+          const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+          if (flowByDate[key]) {
+            bal = Math.max(0, bal + flowByDate[key]);
+          }
+          if (bal > 0) {
+            const todayInt = bal * dailyRate;
+            pendingInt += todayInt;
+            totalInterest += todayInt;
+
+            if (isBusinessDay(d)) {
+              bal += pendingInt;
+              pendingInt = 0;
+            }
+          }
+        }
+        return totalInterest;
+      }
+
+      // 매매이력에 올해 '배당' 또는 '이자' 기록이 있으면 자동 합산(해외 직투 티커는 USD->원 환산, 그 외 원 단위)
+      const histDivAndInt = txHistory
         .filter(t => t.date.startsWith(curYear) && (t.type.includes("배당") || t.type.includes("이자")))
         .reduce((s, t) => {
-          const amt = t.qty * t.price;
+          const amt = t.qty * (t.price || 1);
           return s + (directTickers.has(t.ticker) ? amt * appData.fx : amt);
         }, 0);
+
+      // 올해 수동 기록된 CMA 이자가 있는지 확인 (없으면 일복리 계산치 자동 합산)
+      const hasManualCmaInt = txHistory.some(
+        t => t.date.startsWith(curYear) && t.type.includes("이자") && (String(t.acct || "").includes("CMA") || String(t.ticker || "").toUpperCase() === "CMA")
+      );
+      const autoCmaInt = hasManualCmaInt ? 0 : calcCmaDailyInterest(curYear);
+      const histIncome = histDivAndInt + autoCmaInt;
       const displayIncome = histIncome > 0 ? histIncome : appData.annualIncome;
       document.getElementById("kpiIncomeKrw").innerText = "약 " + fmtKrw(displayIncome);
       const incPct = Math.min(100, Math.max(0, (displayIncome / 10000000) * 100));
@@ -1299,13 +1430,12 @@
           </div>`;
       }).join("");
 
-      // Holdings tab (첫 화면 자산 비율 순서와 동일하게 정렬 + 평균단가/수익률 자동 계산)
+      // Holdings tab (첫 화면 자산 비율 순서와 동일하게 정렬 + 평균단가/수익률 + CMA 이율/누적이자 표시 + 행 높이 통일)
       const costMap = {};
       const sortedTxAsc = [...txHistory].sort((a, b) => a.date.localeCompare(b.date));
 
       sortedTxAsc.forEach(t => {
         const type = String(t.type || "");
-        // 배당/이자 내역은 평단가 계산에서 제외
         if (type.includes("배당") || type.includes("이자")) return;
         const key = `${t.acct}__${String(t.ticker || "").toUpperCase()}`;
         if (!costMap[key]) costMap[key] = { qty: 0, cost: 0 };
@@ -1323,6 +1453,10 @@
         }
       });
 
+      const cmaActualIntKrw = txHistory
+        .filter(t => t.date.startsWith(curYear) && t.type.includes("이자") && (String(t.acct || "").includes("CMA") || String(t.ticker || "").toUpperCase() === "CMA"))
+        .reduce((s, t) => s + (t.qty * (t.price || 1)), 0);
+
       const sortedHoldings = [...appData.holdings].sort((a, b) => getAcctRank(a.acct) - getAcctRank(b.acct));
       if (sortedHoldings.length === 0) {
         document.getElementById("holdingsList").innerHTML = `<div class="p-4 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-600">아직 등록된 보유 종목이 없습니다.</div>`;
@@ -1330,15 +1464,15 @@
         document.getElementById("holdingsList").innerHTML = `
           <table class="w-full text-xs text-left border-collapse">
             <thead>
-              <tr class="bg-slate-100 text-slate-700">
-                <th class="p-2 border border-slate-200">계좌</th>
-                <th class="p-2 border border-slate-200">티커</th>
-                <th class="p-2 border border-slate-200">종목명</th>
-                <th class="p-2 border border-slate-200 text-right">수량</th>
-                <th class="p-2 border border-slate-200 text-right">평균단가</th>
-                <th class="p-2 border border-slate-200 text-right">현재가</th>
-                <th class="p-2 border border-slate-200 text-right text-blue-600">평가액</th>
-                <th class="p-2 border border-slate-200 text-right">수익률</th>
+              <tr class="bg-slate-100 text-slate-700 h-10">
+                <th class="px-2.5 border border-slate-200 align-middle whitespace-nowrap">계좌</th>
+                <th class="px-2.5 border border-slate-200 align-middle whitespace-nowrap">티커</th>
+                <th class="px-2.5 border border-slate-200 align-middle whitespace-nowrap">종목명</th>
+                <th class="px-2.5 border border-slate-200 align-middle whitespace-nowrap text-right">수량</th>
+                <th class="px-2.5 border border-slate-200 align-middle whitespace-nowrap text-right">평균단가</th>
+                <th class="px-2.5 border border-slate-200 align-middle whitespace-nowrap text-right">현재가</th>
+                <th class="px-2.5 border border-slate-200 align-middle whitespace-nowrap text-right text-blue-600">평가액</th>
+                <th class="px-2.5 border border-slate-200 align-middle whitespace-nowrap text-right">수익률</th>
               </tr>
             </thead>
             <tbody>
@@ -1350,27 +1484,32 @@
                 const retPct = (avgPrice && avgPrice > 0 && h.price > 0) ? ((h.price - avgPrice) / avgPrice * 100) : null;
                 const profit = (avgPrice && h.qty > 0) ? ((h.price - avgPrice) * h.qty) : null;
                 const currSym = h.curr === "USD" ? "$" : "";
+                const valKrw = h.krw > 0 ? h.krw : h.qty * h.price;
 
-                let retHtml = `<span class="text-slate-400">-</span>`;
-                if (retPct !== null) {
+                let retHtml = `<div class="leading-tight"><span class="text-slate-400">-</span></div>`;
+                if (isCma) {
+                  const cmaIntShown = hasManualCmaInt ? cmaActualIntKrw : autoCmaInt;
+                  const estAnnualInt = valKrw * CMA_ANNUAL_RATE;
+                  retHtml = `<div class="leading-tight"><span class="font-bold text-emerald-600">연 ${(CMA_ANNUAL_RATE * 100).toFixed(2)}%</span><div class="text-[10px] text-slate-400 mt-0.5">${cmaIntShown > 0 ? `누적 +${fmtNum(cmaIntShown)}원` : `연 약 ${fmtNum(estAnnualInt)}원`}</div></div>`;
+                } else if (retPct !== null) {
                   const sign = retPct >= 0 ? "+" : "";
                   const colorCls = retPct > 0 ? "text-rose-600" : (retPct < 0 ? "text-blue-600" : "text-slate-600");
                   const profitStr = h.curr === "USD"
                     ? `${profit >= 0 ? "+" : "-"}$${fmtNum(Math.abs(profit))}`
                     : `${profit >= 0 ? "+" : "-"}${fmtNum(Math.abs(profit))}원`;
-                  retHtml = `<span class="font-bold ${colorCls}">${sign}${retPct.toFixed(2)}%</span><br><span class="text-[10px] text-slate-400">${profitStr}</span>`;
+                  retHtml = `<div class="leading-tight"><span class="font-bold ${colorCls}">${sign}${retPct.toFixed(2)}%</span><div class="text-[10px] text-slate-400 mt-0.5">${profitStr}</div></div>`;
                 }
 
                 return `
-                <tr>
-                  <td class="p-2 border border-slate-200"><span class="text-[11px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded whitespace-nowrap">${h.acct}</span></td>
-                  <td class="p-2 border border-slate-200 font-semibold">${h.ticker || '-'}</td>
-                  <td class="p-2 border border-slate-200 text-slate-900 font-medium">${h.name}</td>
-                  <td class="p-2 border border-slate-200 text-right tabular-nums">${h.qty.toLocaleString("ko-KR")}</td>
-                  <td class="p-2 border border-slate-200 text-right tabular-nums text-slate-500">${avgPrice ? currSym + avgPrice.toLocaleString("ko-KR", { maximumFractionDigits: h.curr === "USD" ? 2 : 0 }) : "-"}</td>
-                  <td class="p-2 border border-slate-200 text-right tabular-nums">${currSym}${h.price.toLocaleString("ko-KR")}</td>
-                  <td class="p-2 border border-slate-200 text-right font-bold text-blue-600 tabular-nums">${h.curr === "USD" ? "$" + fmtNum(h.qty * h.price) : fmtKrw(h.krw > 0 ? h.krw : h.qty * h.price)}</td>
-                  <td class="p-2 border border-slate-200 text-right tabular-nums">${retHtml}</td>
+                <tr class="h-14">
+                  <td class="px-2.5 border border-slate-200 align-middle whitespace-nowrap"><span class="text-[11px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded whitespace-nowrap">${h.acct}</span></td>
+                  <td class="px-2.5 border border-slate-200 align-middle whitespace-nowrap font-semibold">${h.ticker || '-'}</td>
+                  <td class="px-2.5 border border-slate-200 align-middle whitespace-nowrap text-slate-900 font-medium">${h.name}</td>
+                  <td class="px-2.5 border border-slate-200 align-middle whitespace-nowrap text-right tabular-nums">${h.qty.toLocaleString("ko-KR")}</td>
+                  <td class="px-2.5 border border-slate-200 align-middle whitespace-nowrap text-right tabular-nums text-slate-500">${avgPrice ? currSym + avgPrice.toLocaleString("ko-KR", { maximumFractionDigits: h.curr === "USD" ? 2 : 0 }) : "-"}</td>
+                  <td class="px-2.5 border border-slate-200 align-middle whitespace-nowrap text-right tabular-nums">${currSym}${h.price.toLocaleString("ko-KR")}</td>
+                  <td class="px-2.5 border border-slate-200 align-middle whitespace-nowrap text-right font-bold text-blue-600 tabular-nums">${h.curr === "USD" ? "$" + fmtNum(h.qty * h.price) : fmtKrw(valKrw)}</td>
+                  <td class="px-2.5 border border-slate-200 align-middle whitespace-nowrap text-right tabular-nums">${retHtml}</td>
                 </tr>`;
               }).join("")}
             </tbody>
