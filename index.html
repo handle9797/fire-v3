@@ -70,7 +70,6 @@
     <!-- Desktop Nav -->
     <nav class="hidden md:flex max-w-6xl mx-auto px-4 gap-1.5 pb-2.5">
       <button onclick="switchTab('dash')" id="dtab-dash" class="tab-active px-4 py-1.5 rounded-full text-xs font-semibold transition">종합 상황판</button>
-      <button onclick="switchTab('portfolio')" id="dtab-portfolio" class="text-slate-500 hover:bg-slate-100 px-4 py-1.5 rounded-full text-xs font-semibold transition">포트폴리오</button>
       <button onclick="switchTab('signal')" id="dtab-signal" class="text-slate-500 hover:bg-slate-100 px-4 py-1.5 rounded-full text-xs font-semibold transition">주문사항</button>
       <button onclick="switchTab('history')" id="dtab-history" class="text-slate-500 hover:bg-slate-100 px-4 py-1.5 rounded-full text-xs font-semibold transition">매매·인출 이력</button>
       <button onclick="switchTab('holdings')" id="dtab-holdings" class="text-slate-500 hover:bg-slate-100 px-4 py-1.5 rounded-full text-xs font-semibold transition">보유 종목</button>
@@ -233,190 +232,7 @@
 
     </section>
 
-    <!-- ========================================== -->
-    <!-- TAB 2: PORTFOLIO (2028년 3월 세팅 기준) -->
-    <!-- ========================================== -->
-    <section id="pane-portfolio" class="hidden space-y-4">
-      <div class="bg-slate-900 text-white rounded-2xl p-5 space-y-2">
-        <span class="text-[11px] font-bold bg-blue-400 text-slate-950 px-2 py-0.5 rounded-full">2028년 3월 초기 세팅 기준</span>
-        <h2 class="text-lg font-bold">파이어 전체 포트폴리오</h2>
-        <p class="text-xs md:text-sm text-slate-200 leading-relaxed">
-          총 운용자산 <strong>약 9.8~10억 원</strong>을 계좌 성격에 따라 분리 배치하여,
-          <strong>건보료 0원</strong>과 <strong>순수 현금 버퍼 9~10.5년 치</strong>를 동시에 달성하는 구조입니다.
-        </p>
-      </div>
-
-      <!-- 핵심 요약 3카드 -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div class="app-card p-4 space-y-1">
-          <span class="text-xs font-semibold text-slate-500">총 운용자산 (목표)</span>
-          <p class="text-xl font-bold text-slate-900 tabular-nums">약 9.8~10억 원</p>
-          <p class="text-[11px] text-slate-400">월세 보증금 2,000만 별도 확보</p>
-        </div>
-        <div class="app-card p-4 space-y-1">
-          <span class="text-xs font-semibold text-slate-500">순수 현금 버퍼</span>
-          <p class="text-xl font-bold text-blue-600 tabular-nums">9,000만~1억 517만</p>
-          <p class="text-[11px] text-slate-400">① CMA + ② ISA SOFR (9~10.5년 치)</p>
-        </div>
-        <div class="app-card p-4 space-y-1">
-          <span class="text-xs font-semibold text-slate-500">건보료 방어선</span>
-          <p class="text-xl font-bold text-emerald-600 tabular-nums">연 822~841만 원</p>
-          <p class="text-[11px] text-slate-400">직투 배당 + CMA 이자 (1,000만 이하)</p>
-        </div>
-      </div>
-
-      <!-- 계좌별 포트폴리오 구성 (PC: 테이블 / 모바일: 카드뷰) -->
-      <div class="app-card p-5 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="text-base font-bold text-slate-900">계좌별 포트폴리오 구성 및 역할</h3>
-          <span class="text-xs text-slate-500">총 5개 계좌 그룹</span>
-        </div>
-
-        <!-- PC View Table -->
-        <div class="hidden md:block overflow-x-auto">
-          <table class="w-full text-xs text-left border-collapse">
-            <thead>
-              <tr class="bg-slate-100 text-slate-700">
-                <th class="p-3 border border-slate-200 whitespace-nowrap">계좌</th>
-                <th class="p-3 border border-slate-200 whitespace-nowrap">세팅 금액</th>
-                <th class="p-3 border border-slate-200">편입 종목 및 비중</th>
-                <th class="p-3 border border-slate-200">예상 배당 및 핵심 역할</th>
-              </tr>
-            </thead>
-            <tbody class="text-slate-700">
-              <tr>
-                <td class="p-3 border border-slate-200 font-semibold text-slate-900 whitespace-nowrap">해외 직투 계좌</td>
-                <td class="p-3 border border-slate-200 font-bold text-blue-600 whitespace-nowrap">8억~8억 5,100만 원</td>
-                <td class="p-3 border border-slate-200">SPYM(50%) · QQQM(35%) · VFLO(15%)</td>
-                <td class="p-3 border border-slate-200">연 배당 약 772~791만 원 (CMA 합산 822~841만 → 건보료 0원). 상승장 시 목표 비중 초과 종목부터 매도</td>
-              </tr>
-              <tr>
-                <td class="p-3 border border-slate-200 font-semibold text-slate-900 whitespace-nowrap">중개형 ISA (고정)</td>
-                <td class="p-3 border border-slate-200 font-bold text-emerald-700 whitespace-nowrap">1억 원</td>
-                <td class="p-3 border border-slate-200"><strong>456610 TIGER 미국달러SOFR액티브</strong>(7,000만, 70%) · <strong>441640 KODEX 미국배당커버드콜액티브</strong>(3,000만, 30%)</td>
-                <td class="p-3 border border-slate-200">하락장 버퍼 <strong>2순위</strong>(SOFR 약 7년 치, CMA 소진 시 납입 원금 한도 내 인출) + 건보료 0원 월배당</td>
-              </tr>
-              <tr>
-                <td class="p-3 border border-slate-200 font-semibold text-slate-900 whitespace-nowrap">연금저축(세액) + IRP<br><span class="font-normal text-slate-500">(2026 실매수 완료)</span></td>
-                <td class="p-3 border border-slate-200 font-bold text-indigo-700 whitespace-nowrap">881.63만 출발<br><span class="font-normal text-indigo-600">(만 55세 1.6~1.8억+)</span></td>
-                <td class="p-3 border border-slate-200">
-                  • IRP(300.36만): TIGER 머니마켓(0043B0) 92.11만 + 미국S&amp;P500(360750) 208.25만<br>
-                  • 연금저축(세액, 581.27만): 미국S&amp;P500(360750) 416.5만 + 미국나스닥100(133690) 164.77만
-                </td>
-                <td class="p-3 border border-slate-200">만 55세 이후 연금 엔진 (공제 원금·수익금 3.3~5.5%, 건보료 0원)</td>
-              </tr>
-              <tr>
-                <td class="p-3 border border-slate-200 font-semibold text-slate-900 whitespace-nowrap">연금저축(비세)<br><span class="font-normal text-slate-500">(2026.12.28 추가)</span></td>
-                <td class="p-3 border border-slate-200 font-bold text-purple-700 whitespace-nowrap">900만 원 출발</td>
-                <td class="p-3 border border-slate-200"><strong>456610 TIGER 미국달러SOFR액티브</strong> 900만 원 (별도 CMA 잉여금 입금)</td>
-                <td class="p-3 border border-slate-200">비세액공제 원금으로 <strong>언제든 비과세(0%) 중도 인출 가능</strong> + 연금계좌 내 건보료 0원 과세이연. 매년 12월 이전 시 <strong>360750 · 133690</strong>으로 재매수</td>
-              </tr>
-              <tr>
-                <td class="p-3 border border-slate-200 font-semibold text-slate-900 whitespace-nowrap">CMA 비상금</td>
-                <td class="p-3 border border-slate-200 font-bold text-slate-900 whitespace-nowrap">2,000만 원<br><span class="font-normal text-slate-500">(여유금 합산 시 3,517만)</span></td>
-                <td class="p-3 border border-slate-200">발행어음 / RP (수시입출금)</td>
-                <td class="p-3 border border-slate-200">하락장 버퍼 <strong>1순위</strong>(즉시 인출 가능). 연이자 약 50만 원. 순수 버퍼 총 9,000만~1억 517만 원(<strong>9~10.5년 치</strong>)</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <!-- Mobile View Cards -->
-        <div class="md:hidden space-y-3 text-xs">
-          <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-sm text-slate-900">해외 직투 계좌</span>
-              <span class="text-[11px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">8억~8억 5,100만</span>
-            </div>
-            <div class="space-y-1 text-slate-700 leading-relaxed">
-              <p><strong class="text-slate-900">편입 종목:</strong> SPYM(50%) · QQQM(35%) · VFLO(15%)</p>
-              <p><strong class="text-slate-900">역할/배당:</strong> 연 배당 약 772~791만 원 (CMA 합산 822~841만 → 건보료 0원). 상승장 시 목표 비중 초과 종목부터 매도</p>
-            </div>
-          </div>
-
-          <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-sm text-slate-900">중개형 ISA (고정)</span>
-              <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">1억 원</span>
-            </div>
-            <div class="space-y-1 text-slate-700 leading-relaxed">
-              <p><strong class="text-slate-900">편입 종목:</strong> <strong>456610 TIGER 미국달러SOFR액티브</strong>(7,000만, 70%) · <strong>441640 KODEX 미국배당커버드콜액티브</strong>(3,000만, 30%)</p>
-              <p><strong class="text-slate-900">역할/배당:</strong> 하락장 버퍼 <strong>2순위</strong>(SOFR 약 7년 치, CMA 소진 시 납입 원금 한도 내 인출) + 건보료 0원 월배당</p>
-            </div>
-          </div>
-
-          <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <span class="font-bold text-sm text-slate-900">연금저축(세액) + IRP</span>
-                <p class="text-[11px] text-slate-500">2026 실매수 완료</p>
-              </div>
-              <span class="text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full">881.63만 출발</span>
-            </div>
-            <div class="space-y-1 text-slate-700 leading-relaxed">
-              <p><strong class="text-slate-900">만 55세 예상:</strong> 1.6~1.8억+</p>
-              <p><strong class="text-slate-900">편입 종목:</strong><br>• IRP(300.36만): TIGER 머니마켓(0043B0) 92.11만 + 미국S&amp;P500(360750) 208.25만<br>• 연금저축(세액, 581.27만): 미국S&amp;P500(360750) 416.5만 + 미국나스닥100(133690) 164.77만</p>
-              <p><strong class="text-slate-900">역할/배당:</strong> 만 55세 이후 연금 엔진 (공제 원금·수익금 3.3~5.5%, 건보료 0원)</p>
-            </div>
-          </div>
-
-          <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <span class="font-bold text-sm text-slate-900">연금저축(비세)</span>
-                <p class="text-[11px] text-slate-500">2026.12.28 추가</p>
-              </div>
-              <span class="text-[11px] font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-full">900만 원 출발</span>
-            </div>
-            <div class="space-y-1 text-slate-700 leading-relaxed">
-              <p><strong class="text-slate-900">편입 종목:</strong> <strong>456610 TIGER 미국달러SOFR액티브</strong> 900만 원 (별도 CMA 잉여금 입금)</p>
-              <p><strong class="text-slate-900">역할/배당:</strong> 비세액공제 원금으로 <strong>언제든 비과세(0%) 중도 인출 가능</strong> + 연금계좌 내 건보료 0원 과세이연. 매년 12월 이전 시 <strong>360750 · 133690</strong>으로 재매수</p>
-            </div>
-          </div>
-
-          <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-sm text-slate-900">CMA 비상금</span>
-              <span class="text-[11px] font-bold text-slate-700 bg-slate-200 px-2 py-0.5 rounded-full">2,000만 (최대 3,517만)</span>
-            </div>
-            <div class="space-y-1 text-slate-700 leading-relaxed">
-              <p><strong class="text-slate-900">편입 종목:</strong> 발행어음 / RP (수시입출금)</p>
-              <p><strong class="text-slate-900">역할/배당:</strong> 하락장 버퍼 <strong>1순위</strong>(즉시 인출 가능). 연이자 약 50만 원. 순수 버퍼 총 9,000만~1억 517만 원(<strong>9~10.5년 치</strong>)</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 해외 직투 종목별 목표 비중 -->
-      <div class="app-card p-5 space-y-3">
-        <h3 class="text-base font-bold text-slate-900">해외 직투 핵심 성장 엔진 비중</h3>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-          <div class="p-4 rounded-xl border border-blue-200 bg-blue-50/60 space-y-1">
-            <div class="flex items-center justify-between">
-              <span class="font-bold text-blue-900 text-sm">SPYM</span>
-              <span class="font-bold text-blue-600 bg-white px-2 py-0.5 rounded-full border border-blue-200">50%</span>
-            </div>
-            <p class="text-blue-900">미국 대형주(S&amp;P 500) 핵심 지수 추종</p>
-          </div>
-          <div class="p-4 rounded-xl border border-indigo-200 bg-indigo-50/60 space-y-1">
-            <div class="flex items-center justify-between">
-              <span class="font-bold text-indigo-900 text-sm">QQQM</span>
-              <span class="font-bold text-indigo-600 bg-white px-2 py-0.5 rounded-full border border-indigo-200">35%</span>
-            </div>
-            <p class="text-indigo-900">나스닥 100 성장 중심 수익 극대화</p>
-          </div>
-          <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/60 space-y-1">
-            <div class="flex items-center justify-between">
-              <span class="font-bold text-emerald-900 text-sm">VFLO</span>
-              <span class="font-bold text-emerald-700 bg-white px-2 py-0.5 rounded-full border border-emerald-200">15%</span>
-            </div>
-            <p class="text-emerald-900">잉여현금흐름(FCF) 기반 가치·방어 분산</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 3: SIGNAL & AUTO ORDER -->
+    <!-- TAB 2: SIGNAL & AUTO ORDER -->
     <section id="pane-signal" class="hidden space-y-4">
       <div class="app-card p-5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -426,7 +242,7 @@
           </div>
           <span id="autoTargetBadge" class="text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 px-3 py-1 rounded-full">자동 산출 중</span>
         </div>
-        <div id="orderTableBox"></div>
+        <div id="orderTableBox" class="overflow-x-auto"></div>
       </div>
 
       <div class="app-card p-5 space-y-3">
@@ -457,7 +273,7 @@
       </div>
     </section>
 
-    <!-- TAB 4: TRANSACTION HISTORY -->
+    <!-- TAB 3: TRANSACTION HISTORY -->
     <section id="pane-history" class="hidden space-y-4">
       <div class="app-card p-5 space-y-3">
         <div class="flex flex-wrap justify-between items-center gap-2">
@@ -466,22 +282,22 @@
           </div>
           <span id="historyCountBadge" class="text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 px-2.5 py-1 rounded-full">0건</span>
         </div>
-        <div id="historyTableBox"></div>
+        <div id="historyTableBox" class="overflow-x-auto"></div>
       </div>
     </section>
 
-    <!-- TAB 5: HOLDINGS -->
+    <!-- TAB 4: HOLDINGS -->
     <section id="pane-holdings" class="hidden space-y-4">
       <div class="app-card p-5 space-y-3">
         <div class="flex flex-wrap justify-between items-center gap-2">
           <h2 class="text-base font-bold text-slate-900">전체 보유 종목 현황</h2>
           <span class="text-xs text-slate-500"><code>보유현황</code> 탭의 수량은 <code>매매이력</code>의 SUMIFS로 자동 집계됩니다.</span>
         </div>
-        <div id="holdingsList"></div>
+        <div id="holdingsList" class="overflow-x-auto"></div>
       </div>
     </section>
 
-    <!-- TAB 6: STRATEGY GUIDE (FINAL VER 2 - 6 SECTIONS) -->
+    <!-- TAB 5: STRATEGY GUIDE (FINAL VER 2 - 6 SECTIONS) -->
     <section id="pane-strategy" class="hidden space-y-4">
       <!-- Intro Banner -->
       <div class="bg-slate-900 text-white rounded-2xl p-5 space-y-2">
@@ -525,12 +341,8 @@
 
       <!-- 2. 파이어 전체 포트폴리오 -->
       <div class="app-card p-5 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="text-base font-bold text-slate-900">2. 파이어 전체 포트폴리오 (2028년 3월 세팅 · 총 운용자산 약 9.8~10억 원)</h3>
-          <button onclick="switchTab('portfolio')" class="text-xs font-semibold text-blue-600 hover:text-blue-700">포트폴리오 탭 보기 →</button>
-        </div>
-        <!-- PC View Table -->
-        <div class="hidden md:block overflow-x-auto">
+        <h3 class="text-base font-bold text-slate-900">2. 파이어 전체 포트폴리오 (2028년 3월 세팅 · 총 운용자산 약 9.8~10억 원)</h3>
+        <div class="overflow-x-auto">
           <table class="w-full text-xs text-left border-collapse">
             <thead>
               <tr class="bg-slate-100 text-slate-700">
@@ -576,52 +388,6 @@
               </tr>
             </tbody>
           </table>
-        </div>
-        <!-- Mobile View Cards -->
-        <div class="md:hidden space-y-2.5 text-xs">
-          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-slate-900">해외 직투 계좌</span>
-              <span class="font-bold text-slate-900">8억~8억 5,100만 원</span>
-            </div>
-            <p class="text-slate-700"><strong>종목:</strong> SPYM(50%) · QQQM(35%) · VFLO(15%)</p>
-            <p class="text-slate-600">연 배당 약 772~791만 원 (CMA 합산 822~841만 → 건보료 0원). 상승장 시 목표 비중 초과 종목부터 매도</p>
-          </div>
-          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-slate-900">중개형 ISA (고정)</span>
-              <span class="font-bold text-slate-900">1억 원</span>
-            </div>
-            <p class="text-slate-700"><strong>종목:</strong> <strong>456610 TIGER 미국달러SOFR액티브</strong>(7,000만, 70%) · <strong>441640 KODEX 미국배당커버드콜액티브</strong>(3,000만, 30%)</p>
-            <p class="text-slate-600">하락장 버퍼 <strong>2순위</strong>(SOFR 약 7년 치, CMA 소진 시 납입 원금 한도 내 인출) + 건보료 0원 월배당</p>
-          </div>
-          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-slate-900">연금저축(세액) + IRP</span>
-              <span class="font-bold text-indigo-700">881.63만 출발</span>
-            </div>
-            <p class="text-[11px] text-slate-500">2026 실매수 완료 · 만 55세 1.6~1.8억+</p>
-            <p class="text-slate-700">• IRP(300.36만): TIGER 머니마켓(0043B0) 92.11만 + 미국S&amp;P500(360750) 208.25만<br>• 연금저축(세액, 581.27만): 미국S&amp;P500(360750) 416.5만 + 미국나스닥100(133690) 164.77만</p>
-            <p class="text-slate-600">만 55세 이후 연금 엔진 (공제 원금·수익금 3.3~5.5%, 건보료 0원)</p>
-          </div>
-          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-slate-900">연금저축(비세)</span>
-              <span class="font-bold text-slate-900">900만 원 출발</span>
-            </div>
-            <p class="text-[11px] text-slate-500">2026.12.28 추가</p>
-            <p class="text-slate-700"><strong>종목:</strong> <strong>456610 TIGER 미국달러SOFR액티브</strong> 900만 원 (별도 CMA 잉여금 입금)</p>
-            <p class="text-slate-600">비세액공제 원금으로 <strong>언제든 비과세(0%) 중도 인출 가능</strong> + 연금계좌 내 건보료 0원 과세이연. 매년 12월 이전 시 <strong>360750 · 133690</strong>으로 재매수</p>
-          </div>
-          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-slate-900">CMA 비상금</span>
-              <span class="font-bold text-slate-900">2,000만 원</span>
-            </div>
-            <p class="text-[11px] text-slate-500">여유금 합산 시 3,517만</p>
-            <p class="text-slate-700"><strong>종목:</strong> 발행어음 / RP (수시입출금)</p>
-            <p class="text-slate-600">하락장 버퍼 <strong>1순위</strong>(즉시 인출 가능). 연이자 약 50만 원. 순수 버퍼 총 9,000만~1억 517만 원(<strong>9~10.5년 치</strong>)</p>
-          </div>
         </div>
       </div>
 
@@ -672,8 +438,7 @@
           <p>• <strong>5월:</strong> 전년 해외주식 매도분 양도소득 250만 원 초과 여부 확인 및 양도세 신고(증권사 대행 또는 홈택스)</p>
           <p>• <strong>12월 첫째 주:</strong> 시장 상황 무관 <strong>연금저축(비세)</strong> 최대 <strong>1,800만 원</strong> 이전 → <strong>360750 · 133690</strong> 재매수 &amp; 누적 금융소득 1,000만 미만 최종 점검</p>
         </div>
-        <!-- PC View Table -->
-        <div class="hidden md:block overflow-x-auto">
+        <div class="overflow-x-auto">
           <table class="w-full text-xs text-left border-collapse">
             <thead>
               <tr class="bg-slate-100 text-slate-700">
@@ -731,79 +496,12 @@
             </tbody>
           </table>
         </div>
-        <!-- Mobile View Cards -->
-        <div class="md:hidden space-y-2.5 text-xs">
-          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-slate-900">2026년 12월 (만 48세)</span>
-              <span class="text-[11px] font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">사전 준비</span>
-            </div>
-            <p class="text-slate-700 leading-relaxed">연금저축(세액) 581.27만 + IRP 300.36만 실매수 완료 (13.2% 환급). 12/28 <strong>연금저축(비세) 900만 원 입금 및 456610 매수 완료</strong>. 2027년부터 IRP 추가 납입 중단</p>
-          </div>
-          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-slate-900">2027.01~02 (만 48~49세)</span>
-              <span class="text-[11px] font-semibold text-slate-600 bg-slate-200 px-2 py-0.5 rounded-full">근무 마무리</span>
-            </div>
-            <p class="text-slate-700 leading-relaxed">급여 + 1월 정근수당 + 2월 설 명절휴가비 수령 및 휴직 서류 정리</p>
-          </div>
-          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-slate-900">2027.03~2028.02 (만 49세)</span>
-              <span class="text-[11px] font-semibold text-slate-600 bg-slate-200 px-2 py-0.5 rounded-full">무급휴직 1년</span>
-            </div>
-            <p class="text-slate-700 leading-relaxed">파이어 예행연습 기간 (직장가입자 건강보험 자격 유지)</p>
-          </div>
-          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-slate-900">2028년 2월 29일 (만 50세)</span>
-              <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">최종 퇴직</span>
-            </div>
-            <p class="text-slate-700 leading-relaxed">퇴직수당 35,168,700원 비과세 수령 (보증금 2,000만 해결 후 여유금 1,517만 CMA 합류 가능)</p>
-          </div>
-          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-slate-900">2028년 3월 (만 50세)</span>
-              <span class="text-[11px] font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">초기 세팅</span>
-            </div>
-            <p class="text-slate-700 leading-relaxed">1주차 자금분리·환전 → 2주차 ISA 1억 매수(<strong>456610 · 441640</strong>) → 3~4주차 직투 2~4회 분할 매수(SPYM·QQQM·VFLO) → <code>매매이력</code> 기록</p>
-          </div>
-          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-slate-900">2031년 (만 53세)</span>
-              <span class="text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full">ISA 만기 정산</span>
-            </div>
-            <p class="text-slate-700 leading-relaxed">비과세·9.9% 분리과세 정산 후 재가입/연장하여 1억 원 버퍼 엔진 유지</p>
-          </div>
-          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-slate-900">2033년 12월 (만 55세)</span>
-              <span class="text-[11px] font-semibold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-full">연금 개시</span>
-            </div>
-            <p class="text-slate-700 leading-relaxed">삼성증권 앱에서 '연금개시 신청' (일시금 해지 금지, 공제 원금·수익금 연 1,500만 이하 분할 수령)</p>
-          </div>
-          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-slate-900">2041년 12월 (만 63세)</span>
-              <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">사학연금 개시</span>
-            </div>
-            <p class="text-slate-700 leading-relaxed">사학연금 수령 시작 → 생활비 마련용 자가배당 완전 중단 가능</p>
-          </div>
-          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-slate-900">2043년 12월 (만 65세)</span>
-              <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">국민연금 연계</span>
-            </div>
-            <p class="text-slate-700 leading-relaxed">과거 4년(48개월) 공적연금 연계 수령 시작 (물가연동 평생 현금흐름 완성)</p>
-          </div>
-        </div>
       </div>
 
       <!-- 5. 타임라인별 현금흐름 현황과 출처 -->
       <div class="app-card p-5 space-y-3">
         <h3 class="text-base font-bold text-slate-900">5. 타임라인별 현금흐름 현황과 출처 (월 기준)</h3>
-        <!-- PC View Table -->
-        <div class="hidden md:block overflow-x-auto">
+        <div class="overflow-x-auto">
           <table class="w-full text-xs text-left border-collapse">
             <thead>
               <tr class="bg-slate-100 text-slate-700">
@@ -841,45 +539,6 @@
             </tbody>
           </table>
         </div>
-        <!-- Mobile View Cards -->
-        <div class="md:hidden space-y-2.5 text-xs">
-          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-slate-900">1단계 (만 50~54세)</span>
-              <span class="font-bold text-slate-900">월 약 152~153만 원</span>
-            </div>
-            <p class="text-[11px] text-slate-500">2028.03~2033.11</p>
-            <p class="text-slate-700">• 해외 직투 배당 + CMA 이자: <strong>약 68~70만 원</strong><br>• 직투 자가배당 (연 1,000만): <strong>약 83만 원</strong></p>
-            <p class="text-slate-600">금융 건보료 <strong>0원</strong> (연 1,800만 소비 충족)</p>
-          </div>
-          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-slate-900">2단계 (만 55~62세)</span>
-              <span class="font-bold text-slate-900">월 약 168~195만 원</span>
-            </div>
-            <p class="text-[11px] text-slate-500">2033.12~2041.11</p>
-            <p class="text-slate-700">• 해외 직투 배당 + CMA 이자: <strong>약 68~70만 원</strong><br>• 연금저축·IRP: <strong>약 100~125만 원</strong></p>
-            <p class="text-slate-600">금융 건보료 <strong>0원</strong> (자가배당 0원 가능)</p>
-          </div>
-          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-slate-900">3단계 (만 63~64세)</span>
-              <span class="font-bold text-emerald-700">월 약 338~365만 원</span>
-            </div>
-            <p class="text-[11px] text-slate-500">2041.12~2043.11</p>
-            <p class="text-slate-700">• 사학연금: <strong>약 170만 원</strong><br>• 연금저축·IRP: <strong>약 100~125만 원</strong><br>• 해외 직투 배당 + CMA 이자: <strong>약 68~70만 원</strong></p>
-            <p class="text-slate-600">사학연금 50%만 반영 (평생 자산 복리 유지)</p>
-          </div>
-          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-slate-900">4단계 (만 65세~)</span>
-              <span class="font-bold text-emerald-700">월 약 350~383만 원+</span>
-            </div>
-            <p class="text-[11px] text-slate-500">2043.12 이후</p>
-            <p class="text-slate-700">• 사학연금: <strong>약 170만 원</strong><br>• 국민연금 연계: <strong>약 12~18만 원</strong><br>• 연금저축·직투 배당·이자: <strong>약 168~195만 원</strong></p>
-            <p class="text-slate-600">물가상승률 연동 (평생 현금흐름 완성)</p>
-          </div>
-        </div>
       </div>
 
       <!-- 6. 메모장 (구글 시트 '메모장' 탭 연동) -->
@@ -910,9 +569,8 @@
   </main>
 
   <!-- Mobile Bottom Nav -->
-  <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur border-t border-slate-200 grid grid-cols-6 py-1.5 z-30 text-[11px] text-slate-400">
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur border-t border-slate-200 grid grid-cols-5 py-1.5 z-30 text-xs text-slate-400">
     <button onclick="switchTab('dash')" id="mtab-dash" class="mobile-tab-active flex flex-col items-center justify-center py-1 whitespace-nowrap">상황판</button>
-    <button onclick="switchTab('portfolio')" id="mtab-portfolio" class="flex flex-col items-center justify-center py-1 whitespace-nowrap">포폴</button>
     <button onclick="switchTab('signal')" id="mtab-signal" class="flex flex-col items-center justify-center py-1 whitespace-nowrap">주문</button>
     <button onclick="switchTab('history')" id="mtab-history" class="flex flex-col items-center justify-center py-1 whitespace-nowrap">이력</button>
     <button onclick="switchTab('holdings')" id="mtab-holdings" class="flex flex-col items-center justify-center py-1 whitespace-nowrap">종목</button>
@@ -1326,76 +984,40 @@
         box.innerHTML = `<div class="p-4 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-600">아직 기록된 매매·인출 이력이 없습니다.</div>`;
         return;
       }
-      const tableHtml = `
-        <div class="hidden md:block overflow-x-auto">
-          <table class="w-full text-xs text-left border-collapse">
-            <thead>
-              <tr class="bg-slate-100 text-slate-700">
-                <th class="p-2 border border-slate-200">날짜</th>
-                <th class="p-2 border border-slate-200">구분</th>
-                <th class="p-2 border border-slate-200">계좌</th>
-                <th class="p-2 border border-slate-200">티커</th>
-                <th class="p-2 border border-slate-200">종목명</th>
-                <th class="p-2 border border-slate-200 text-right">수량</th>
-                <th class="p-2 border border-slate-200 text-right">단가</th>
-                <th class="p-2 border border-slate-200 text-right text-blue-600">총액</th>
-                <th class="p-2 border border-slate-200">메모</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${txHistory.map(t => {
-                const totalAmt = t.qty * t.price;
-                const totalStr = totalAmt.toLocaleString("ko-KR", { maximumFractionDigits: 2 });
-                return `
-                <tr>
-                  <td class="p-2 border border-slate-200 font-mono">${escapeHtml(t.date)}</td>
-                  <td class="p-2 border border-slate-200 font-bold ${t.type.includes('매도')||t.type.includes('인출') ? 'text-rose-600' : 'text-emerald-600'}">${escapeHtml(t.type)}</td>
-                  <td class="p-2 border border-slate-200"><span class="text-[11px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded whitespace-nowrap">${escapeHtml(t.acct || '-')}</span></td>
-                  <td class="p-2 border border-slate-200 font-semibold">${escapeHtml(t.ticker)}</td>
-                  <td class="p-2 border border-slate-200 text-slate-900 font-medium">${escapeHtml(t.name || '-')}</td>
-                  <td class="p-2 border border-slate-200 text-right">${t.qty.toLocaleString("ko-KR")}</td>
-                  <td class="p-2 border border-slate-200 text-right">${t.price.toLocaleString("ko-KR")}</td>
-                  <td class="p-2 border border-slate-200 text-right font-bold text-blue-600">${totalStr}</td>
-                  <td class="p-2 border border-slate-200 text-slate-500">${escapeHtml(t.memo)}</td>
-                </tr>`;
-              }).join("")}
-            </tbody>
-          </table>
-        </div>`;
-
-      const cardsHtml = `
-        <div class="md:hidden space-y-2.5 text-xs">
-          ${txHistory.map(t => {
-            const totalAmt = t.qty * t.price;
-            const totalStr = totalAmt.toLocaleString("ko-KR", { maximumFractionDigits: 2 });
-            const isOut = t.type.includes('매도') || t.type.includes('인출');
-            const typeBadgeCls = isOut ? 'bg-rose-50 text-rose-600 border-rose-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200';
-            return `
-            <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${typeBadgeCls}">${escapeHtml(t.type)}</span>
-                  <span class="text-[11px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded whitespace-nowrap">${escapeHtml(t.acct || '-')}</span>
-                </div>
-                <span class="text-[11px] font-mono text-slate-400 shrink-0">${escapeHtml(t.date)}</span>
-              </div>
-              <div class="flex items-baseline justify-between gap-2">
-                <div class="min-w-0">
-                  <p class="text-sm font-bold text-slate-900 truncate">${escapeHtml(t.name || t.ticker || '-')}</p>
-                  <p class="text-[11px] text-slate-500 font-semibold">${escapeHtml(t.ticker || '-')}</p>
-                </div>
-                <p class="text-sm font-bold text-blue-600 tabular-nums shrink-0">${totalStr}</p>
-              </div>
-              <div class="flex items-center justify-between text-[11px] text-slate-600 pt-1.5 border-t border-slate-200/80 tabular-nums">
-                <span>수량 <strong class="text-slate-900">${t.qty.toLocaleString("ko-KR")}</strong></span>
-                <span>단가 <strong class="text-slate-900">${t.price.toLocaleString("ko-KR")}</strong></span>
-              </div>
-              ${t.memo ? `<p class="text-[11px] text-slate-500 bg-white border border-slate-200/70 rounded-lg px-2.5 py-1.5">${escapeHtml(t.memo)}</p>` : ''}
-            </div>`;
-          }).join("")}
-        </div>`;
-
-      box.innerHTML = tableHtml + cardsHtml;
+      box.innerHTML = `
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700">
+              <th class="p-2 border border-slate-200">날짜</th>
+              <th class="p-2 border border-slate-200">구분</th>
+              <th class="p-2 border border-slate-200">계좌</th>
+              <th class="p-2 border border-slate-200">티커</th>
+              <th class="p-2 border border-slate-200">종목명</th>
+              <th class="p-2 border border-slate-200 text-right">수량</th>
+              <th class="p-2 border border-slate-200 text-right">단가</th>
+              <th class="p-2 border border-slate-200 text-right text-blue-600">총액</th>
+              <th class="p-2 border border-slate-200">메모</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${txHistory.map(t => {
+              const totalAmt = t.qty * t.price;
+              const totalStr = totalAmt.toLocaleString("ko-KR", { maximumFractionDigits: 2 });
+              return `
+              <tr>
+                <td class="p-2 border border-slate-200 font-mono">${t.date}</td>
+                <td class="p-2 border border-slate-200 font-bold ${t.type.includes('매도')||t.type.includes('인출') ? 'text-rose-600' : 'text-emerald-600'}">${t.type}</td>
+                <td class="p-2 border border-slate-200"><span class="text-[11px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded whitespace-nowrap">${t.acct || '-'}</span></td>
+                <td class="p-2 border border-slate-200 font-semibold">${t.ticker}</td>
+                <td class="p-2 border border-slate-200 text-slate-900 font-medium">${t.name || '-'}</td>
+                <td class="p-2 border border-slate-200 text-right">${t.qty.toLocaleString("ko-KR")}</td>
+                <td class="p-2 border border-slate-200 text-right">${t.price.toLocaleString("ko-KR")}</td>
+                <td class="p-2 border border-slate-200 text-right font-bold text-blue-600">${totalStr}</td>
+                <td class="p-2 border border-slate-200 text-slate-500">${t.memo}</td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>`;
     }
 
     function renderAutoOrder(targetKrw, reasonText, doneThisYear) {
@@ -1446,59 +1068,30 @@
         }
       }
 
-      const tableHtml = `
-        <div class="hidden md:block overflow-x-auto">
-          <table class="w-full text-xs text-left border-collapse">
-            <thead>
-              <tr class="bg-slate-100 text-slate-700">
-                <th class="p-2 border border-slate-200">종목</th>
-                <th class="p-2 border border-slate-200 text-right">현재 비중 / 목표</th>
-                <th class="p-2 border border-slate-200 text-right">권장 매도액</th>
-                <th class="p-2 border border-slate-200 text-right text-blue-600">증권앱 입력 주수</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${sorted.map(r => {
-                const shares = r.price > 0 ? Math.ceil(r.sellUsd / r.price) : 0;
-                const krwApprox = Math.round(r.sellUsd * appData.fx);
-                return `
-                  <tr>
-                    <td class="p-2 border border-slate-200 font-bold">${escapeHtml(r.ticker)}</td>
-                    <td class="p-2 border border-slate-200 text-right">${r.currPct.toFixed(1)}% / ${r.tgt}%</td>
-                    <td class="p-2 border border-slate-200 text-right">$${fmtNum(r.sellUsd)} <span class="text-slate-400">(약 ${fmtKrw(krwApprox)})</span></td>
-                    <td class="p-2 border border-slate-200 text-right font-bold text-blue-600">${shares > 0 ? shares + " 주 매도" : "0 주 (유지)"}</td>
-                  </tr>`;
-              }).join("")}
-            </tbody>
-          </table>
-        </div>`;
-
-      const cardsHtml = `
-        <div class="md:hidden space-y-2.5 text-xs">
-          ${sorted.map(r => {
-            const shares = r.price > 0 ? Math.ceil(r.sellUsd / r.price) : 0;
-            const krwApprox = Math.round(r.sellUsd * appData.fx);
-            return `
-              <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-sm font-bold text-slate-900">${escapeHtml(r.ticker)}</span>
-                  <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${shares > 0 ? 'bg-blue-50 text-blue-600 border border-blue-200' : 'bg-slate-200 text-slate-600'}">${shares > 0 ? shares + " 주 매도" : "0 주 (유지)"}</span>
-                </div>
-                <div class="grid grid-cols-2 gap-2 pt-1.5 border-t border-slate-200/80 text-[11px]">
-                  <div>
-                    <span class="text-slate-500">현재 / 목표 비중</span>
-                    <p class="font-bold text-slate-900 tabular-nums mt-0.5">${r.currPct.toFixed(1)}% / ${r.tgt}%</p>
-                  </div>
-                  <div class="text-right">
-                    <span class="text-slate-500">권장 매도액</span>
-                    <p class="font-bold text-slate-900 tabular-nums mt-0.5">$${fmtNum(r.sellUsd)} <span class="font-normal text-slate-400">(약 ${fmtKrw(krwApprox)})</span></p>
-                  </div>
-                </div>
-              </div>`;
-          }).join("")}
-        </div>`;
-
-      box.innerHTML = tableHtml + cardsHtml;
+      box.innerHTML = `
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700">
+              <th class="p-2 border border-slate-200">종목</th>
+              <th class="p-2 border border-slate-200 text-right">현재 비중 / 목표</th>
+              <th class="p-2 border border-slate-200 text-right">권장 매도액</th>
+              <th class="p-2 border border-slate-200 text-right text-blue-600">증권앱 입력 주수</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${sorted.map(r => {
+              const shares = r.price > 0 ? Math.ceil(r.sellUsd / r.price) : 0;
+              const krwApprox = Math.round(r.sellUsd * appData.fx);
+              return `
+                <tr>
+                  <td class="p-2 border border-slate-200 font-bold">${r.ticker}</td>
+                  <td class="p-2 border border-slate-200 text-right">${r.currPct.toFixed(1)}% / ${r.tgt}%</td>
+                  <td class="p-2 border border-slate-200 text-right">$${fmtNum(r.sellUsd)} <span class="text-slate-400">(약 ${fmtKrw(krwApprox)})</span></td>
+                  <td class="p-2 border border-slate-200 text-right font-bold text-blue-600">${shares > 0 ? shares + " 주 매도" : "0 주 (유지)"}</td>
+                </tr>`;
+            }).join("")}
+          </tbody>
+        </table>`;
     }
 
     function renderAll() {
@@ -1868,99 +1461,59 @@
       if (sortedHoldings.length === 0) {
         document.getElementById("holdingsList").innerHTML = `<div class="p-4 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-600">아직 등록된 보유 종목이 없습니다.</div>`;
       } else {
-        const holdingItems = sortedHoldings.map(h => {
-          const key = `${h.acct}__${String(h.ticker || "").toUpperCase()}`;
-          const c = costMap[key];
-          const isCma = h.acct.includes("CMA") || String(h.ticker || "").toUpperCase() === "CMA";
-          const avgPrice = (!isCma && c && c.qty > 0) ? (c.cost / c.qty) : null;
-          const retPct = (avgPrice && avgPrice > 0 && h.price > 0) ? ((h.price - avgPrice) / avgPrice * 100) : null;
-          const profit = (avgPrice && h.qty > 0) ? ((h.price - avgPrice) * h.qty) : null;
-          const currSym = h.curr === "USD" ? "$" : "";
-          const valKrw = h.krw > 0 ? h.krw : h.qty * h.price;
+        document.getElementById("holdingsList").innerHTML = `
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 h-10">
+                <th class="px-2.5 border border-slate-200 align-middle whitespace-nowrap">계좌</th>
+                <th class="px-2.5 border border-slate-200 align-middle whitespace-nowrap">티커</th>
+                <th class="px-2.5 border border-slate-200 align-middle whitespace-nowrap">종목명</th>
+                <th class="px-2.5 border border-slate-200 align-middle whitespace-nowrap text-right">수량</th>
+                <th class="px-2.5 border border-slate-200 align-middle whitespace-nowrap text-right">평균단가</th>
+                <th class="px-2.5 border border-slate-200 align-middle whitespace-nowrap text-right">현재가</th>
+                <th class="px-2.5 border border-slate-200 align-middle whitespace-nowrap text-right text-blue-600">평가액</th>
+                <th class="px-2.5 border border-slate-200 align-middle whitespace-nowrap text-right">수익률</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${sortedHoldings.map(h => {
+                const key = `${h.acct}__${String(h.ticker || "").toUpperCase()}`;
+                const c = costMap[key];
+                const isCma = h.acct.includes("CMA") || String(h.ticker || "").toUpperCase() === "CMA";
+                const avgPrice = (!isCma && c && c.qty > 0) ? (c.cost / c.qty) : null;
+                const retPct = (avgPrice && avgPrice > 0 && h.price > 0) ? ((h.price - avgPrice) / avgPrice * 100) : null;
+                const profit = (avgPrice && h.qty > 0) ? ((h.price - avgPrice) * h.qty) : null;
+                const currSym = h.curr === "USD" ? "$" : "";
+                const valKrw = h.krw > 0 ? h.krw : h.qty * h.price;
 
-          let retHtml = `<div class="leading-tight"><span class="text-slate-400">-</span></div>`;
-          if (isCma) {
-            const cmaIntShown = hasManualCmaInt ? cmaActualIntKrw : autoCmaInt;
-            const estAnnualInt = valKrw * CMA_ANNUAL_RATE;
-            retHtml = `<div class="leading-tight"><span class="font-bold text-emerald-600">연 ${(CMA_ANNUAL_RATE * 100).toFixed(2)}%</span><div class="text-[10px] text-slate-400 mt-0.5">${cmaIntShown > 0 ? `누적 +${fmtNum(cmaIntShown)}원` : `연 약 ${fmtNum(estAnnualInt)}원`}</div></div>`;
-          } else if (retPct !== null) {
-            const sign = retPct >= 0 ? "+" : "";
-            const colorCls = retPct > 0 ? "text-rose-600" : (retPct < 0 ? "text-blue-600" : "text-slate-600");
-            const profitStr = h.curr === "USD"
-              ? `${profit >= 0 ? "+" : "-"}$${fmtNum(Math.abs(profit))}`
-              : `${profit >= 0 ? "+" : "-"}${fmtNum(Math.abs(profit))}원`;
-            retHtml = `<div class="leading-tight"><span class="font-bold ${colorCls}">${sign}${retPct.toFixed(2)}%</span><div class="text-[10px] text-slate-400 mt-0.5">${profitStr}</div></div>`;
-          }
-          const avgPriceStr = avgPrice ? currSym + avgPrice.toLocaleString("ko-KR", { maximumFractionDigits: h.curr === "USD" ? 2 : 0 }) : "-";
-          const currPriceStr = currSym + h.price.toLocaleString("ko-KR");
-          const valDisplayStr = h.curr === "USD" ? "$" + fmtNum(h.qty * h.price) : fmtKrw(valKrw);
-          return { h, retHtml, avgPriceStr, currPriceStr, valDisplayStr };
-        });
+                let retHtml = `<div class="leading-tight"><span class="text-slate-400">-</span></div>`;
+                if (isCma) {
+                  const cmaIntShown = hasManualCmaInt ? cmaActualIntKrw : autoCmaInt;
+                  const estAnnualInt = valKrw * CMA_ANNUAL_RATE;
+                  retHtml = `<div class="leading-tight"><span class="font-bold text-emerald-600">연 ${(CMA_ANNUAL_RATE * 100).toFixed(2)}%</span><div class="text-[10px] text-slate-400 mt-0.5">${cmaIntShown > 0 ? `누적 +${fmtNum(cmaIntShown)}원` : `연 약 ${fmtNum(estAnnualInt)}원`}</div></div>`;
+                } else if (retPct !== null) {
+                  const sign = retPct >= 0 ? "+" : "";
+                  const colorCls = retPct > 0 ? "text-rose-600" : (retPct < 0 ? "text-blue-600" : "text-slate-600");
+                  const profitStr = h.curr === "USD"
+                    ? `${profit >= 0 ? "+" : "-"}$${fmtNum(Math.abs(profit))}`
+                    : `${profit >= 0 ? "+" : "-"}${fmtNum(Math.abs(profit))}원`;
+                  retHtml = `<div class="leading-tight"><span class="font-bold ${colorCls}">${sign}${retPct.toFixed(2)}%</span><div class="text-[10px] text-slate-400 mt-0.5">${profitStr}</div></div>`;
+                }
 
-        const tableHtml = `
-          <div class="hidden md:block overflow-x-auto">
-            <table class="w-full text-xs text-left border-collapse">
-              <thead>
-                <tr class="bg-slate-100 text-slate-700 h-10">
-                  <th class="px-2.5 border border-slate-200 align-middle whitespace-nowrap">계좌</th>
-                  <th class="px-2.5 border border-slate-200 align-middle whitespace-nowrap">티커</th>
-                  <th class="px-2.5 border border-slate-200 align-middle whitespace-nowrap">종목명</th>
-                  <th class="px-2.5 border border-slate-200 align-middle whitespace-nowrap text-right">수량</th>
-                  <th class="px-2.5 border border-slate-200 align-middle whitespace-nowrap text-right">평균단가</th>
-                  <th class="px-2.5 border border-slate-200 align-middle whitespace-nowrap text-right">현재가</th>
-                  <th class="px-2.5 border border-slate-200 align-middle whitespace-nowrap text-right text-blue-600">평가액</th>
-                  <th class="px-2.5 border border-slate-200 align-middle whitespace-nowrap text-right">수익률</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${holdingItems.map(({ h, retHtml, avgPriceStr, currPriceStr, valDisplayStr }) => `
-                  <tr class="h-14">
-                    <td class="px-2.5 border border-slate-200 align-middle whitespace-nowrap"><span class="text-[11px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded whitespace-nowrap">${escapeHtml(h.acct)}</span></td>
-                    <td class="px-2.5 border border-slate-200 align-middle whitespace-nowrap font-semibold">${escapeHtml(h.ticker || '-')}</td>
-                    <td class="px-2.5 border border-slate-200 align-middle whitespace-nowrap text-slate-900 font-medium">${escapeHtml(h.name)}</td>
-                    <td class="px-2.5 border border-slate-200 align-middle whitespace-nowrap text-right tabular-nums">${h.qty.toLocaleString("ko-KR")}</td>
-                    <td class="px-2.5 border border-slate-200 align-middle whitespace-nowrap text-right tabular-nums text-slate-500">${avgPriceStr}</td>
-                    <td class="px-2.5 border border-slate-200 align-middle whitespace-nowrap text-right tabular-nums">${currPriceStr}</td>
-                    <td class="px-2.5 border border-slate-200 align-middle whitespace-nowrap text-right font-bold text-blue-600 tabular-nums">${valDisplayStr}</td>
-                    <td class="px-2.5 border border-slate-200 align-middle whitespace-nowrap text-right tabular-nums">${retHtml}</td>
-                  </tr>`).join("")}
-              </tbody>
-            </table>
-          </div>`;
-
-        const cardsHtml = `
-          <div class="md:hidden space-y-2.5 text-xs">
-            ${holdingItems.map(({ h, retHtml, avgPriceStr, currPriceStr, valDisplayStr }) => `
-              <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
-                <div class="flex items-start justify-between gap-2">
-                  <div class="min-w-0">
-                    <span class="text-[11px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded whitespace-nowrap inline-block mb-1">${escapeHtml(h.acct)}</span>
-                    <p class="text-sm font-bold text-slate-900 leading-snug">${escapeHtml(h.name)}</p>
-                    <p class="text-[11px] text-slate-500 font-semibold">${escapeHtml(h.ticker || '-')}</p>
-                  </div>
-                  <div class="text-right shrink-0 tabular-nums">
-                    <p class="text-sm font-bold text-blue-600">${valDisplayStr}</p>
-                    <div class="mt-0.5">${retHtml}</div>
-                  </div>
-                </div>
-                <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200/80 text-[11px] tabular-nums">
-                  <div>
-                    <span class="text-slate-500">수량</span>
-                    <p class="font-bold text-slate-900 mt-0.5">${h.qty.toLocaleString("ko-KR")}</p>
-                  </div>
-                  <div class="text-center">
-                    <span class="text-slate-500">평균단가</span>
-                    <p class="font-semibold text-slate-700 mt-0.5">${avgPriceStr}</p>
-                  </div>
-                  <div class="text-right">
-                    <span class="text-slate-500">현재가</span>
-                    <p class="font-bold text-slate-900 mt-0.5">${currPriceStr}</p>
-                  </div>
-                </div>
-              </div>`).join("")}
-          </div>`;
-
-        document.getElementById("holdingsList").innerHTML = tableHtml + cardsHtml;
+                return `
+                <tr class="h-14">
+                  <td class="px-2.5 border border-slate-200 align-middle whitespace-nowrap"><span class="text-[11px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded whitespace-nowrap">${h.acct}</span></td>
+                  <td class="px-2.5 border border-slate-200 align-middle whitespace-nowrap font-semibold">${h.ticker || '-'}</td>
+                  <td class="px-2.5 border border-slate-200 align-middle whitespace-nowrap text-slate-900 font-medium">${h.name}</td>
+                  <td class="px-2.5 border border-slate-200 align-middle whitespace-nowrap text-right tabular-nums">${h.qty.toLocaleString("ko-KR")}</td>
+                  <td class="px-2.5 border border-slate-200 align-middle whitespace-nowrap text-right tabular-nums text-slate-500">${avgPrice ? currSym + avgPrice.toLocaleString("ko-KR", { maximumFractionDigits: h.curr === "USD" ? 2 : 0 }) : "-"}</td>
+                  <td class="px-2.5 border border-slate-200 align-middle whitespace-nowrap text-right tabular-nums">${currSym}${h.price.toLocaleString("ko-KR")}</td>
+                  <td class="px-2.5 border border-slate-200 align-middle whitespace-nowrap text-right font-bold text-blue-600 tabular-nums">${h.curr === "USD" ? "$" + fmtNum(h.qty * h.price) : fmtKrw(valKrw)}</td>
+                  <td class="px-2.5 border border-slate-200 align-middle whitespace-nowrap text-right tabular-nums">${retHtml}</td>
+                </tr>`;
+              }).join("")}
+            </tbody>
+          </table>`;
       }
 
       updateDateAlert(doneThisYear);
@@ -1979,7 +1532,7 @@
     }
 
     function switchTab(id) {
-      ["dash","portfolio","signal","history","holdings","strategy"].forEach(t => {
+      ["dash","signal","history","holdings","strategy"].forEach(t => {
         document.getElementById("pane-" + t).classList.toggle("hidden", t !== id);
         const d = document.getElementById("dtab-" + t);
         if (d) d.className = (t === id) ? "tab-active px-4 py-1.5 rounded-full text-xs font-semibold transition" : "text-slate-500 hover:bg-slate-100 px-4 py-1.5 rounded-full text-xs font-semibold transition";
